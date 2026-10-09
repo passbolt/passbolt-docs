@@ -2,12 +2,15 @@
 title: "Passbolt Account Recovery: I've lost my private key scenario"
 description: Journey through how to recover my account when I lose my private key
 sidebar_label: How to recover my private key?
+hide_table_of_contents: false
+toc_min_heading_level: 2
+toc_max_heading_level: 3
 ---
 
 import Figure from '@site/src/components/Figure/Figure';
 import Chips from "/src/components/Chips/Chips";
 
-# Scenario: I've lost my private key
+# I've lost my private key
 
 <div style={{display: "flex", gap: "1rem"}}>
   <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
@@ -19,11 +22,11 @@ import Chips from "/src/components/Chips/Chips";
 This page is a step-by-step user guide on how to proceed in case of a private key loss.
 
 :::warning
-To initiate the account recovery process, the administrator must enable the account recovery feature in **Organisation Settings < Account Recovery**. The user will then be prompted to confirm their agreement to share a copy of their private key and passphrase during setup.
+To initiate the account recovery process, the administrator must enable the account recovery feature in **Organisation Settings > Account Recovery**. The user will then be prompted to confirm their agreement to share a copy of their private key and passphrase during setup.
 :::
-## Steps
+# Steps
 
-### Help, I lost my private key
+## Help, I lost my private key
 
 When trying to log in, [on another machine for example](/user/quickstart/browser/setup-on-another-machine/), you notice that you don't have your private key. As the above picture is showing, you can click on "Help, I lost my private key".
 
@@ -34,7 +37,7 @@ When trying to log in, [on another machine for example](/user/quickstart/browser
   caption="fig. Help, I lost my private key"
 />
 
-### Step 1: Request account recovery
+## Step 1. Request account recovery
 
 As you lost your private key, you can click on the button "Request account recovery".
 <Figure
@@ -43,7 +46,7 @@ As you lost your private key, you can click on the button "Request account recov
   caption="fig. Request account recovery"
 />
 
-### Step 2: Choose a new passphrase
+## Step 2. Choose a new passphrase
 
 The private key is linked with the passphrase. Therefore, you will need to choose a new passphrase and click on "Next".
 
@@ -53,7 +56,7 @@ The private key is linked with the passphrase. Therefore, you will need to choos
   caption="fig. Choose a new passphrase"
 />
 
-### Step 3: Customise the security token
+## Step 3. Customise the security token
 
 You need here choosing three letters and a colour to be able to quickly verify that the form is coming from passbolt, and click on "Next".
 
@@ -63,7 +66,7 @@ You need here choosing three letters and a colour to be able to quickly verify t
   caption="fig. Customise the security token"
 />
 
-### Step 4: Please wait, while your request is processed
+## Step 4. Please wait, while your request is processed
 
 When ending up on this screen, Thats means that an email has been sent to administrators in order to accept the account recovery request. The user need to wait until the approval which will come by email.
 
@@ -84,9 +87,10 @@ This link must be opened in the same web browser the passphrase was reset.
   src="/img/help/2026/10/account-recovery-scenario-key-step4-1.png"
   alt="Complete account recovery"
   caption="fig. Complete account recovery"
+  size={{ width: 500, height: 555 }}
 />
 
-### Step 5: Complete recovery
+## Step 5. Complete recovery
 
 Here, you need to enter the new passphrase you choose, while checking the security token customisation. When entered, you can click on "Complete recovery".
 
@@ -96,7 +100,7 @@ Here, you need to enter the new passphrase you choose, while checking the securi
   caption="fig. Complete recovery"
 />
 
-### Step 6: Store your recovery kit in a safe place
+## Step 6. Store your recovery kit in a safe place
 
 Now you need to store your new recovery kit in a safe place, to tick the box "I safely store my recovery kit", and to click on "Next".
 

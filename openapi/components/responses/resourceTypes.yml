@@ -47,5 +47,3 @@ update:
             $ref: "../schemas.yml#/header"
     examples:
       $ref: "../examples/resourceTypes.yml#/resourceTypeUpdateResponse/response"
-
-

@@ -16,4 +16,3 @@ get:
       $ref: "../components/responses.yml#/accessRestrictedToAdministrators"
     404:
       $ref: "../components/responses.yml#/notFound"
-

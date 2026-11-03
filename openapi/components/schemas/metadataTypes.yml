@@ -56,4 +56,3 @@ metadataTypesSettingsIndexAndView:
       type: "boolean"
     allow_v4_v5_upgrade:
       type: "boolean"
-

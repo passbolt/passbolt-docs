@@ -1,146 +1,141 @@
 ---
-title: "Passbolt Account Recovery: I've lost my passphrase scenario"
+title: "Passbolt Account Recovery: I've lost my passphrase."
 description: Journey through how to recover my account when I lose my passphrase
 sidebar_label: How to recover my passphrase?
+hide_table_of_contents: false
+toc_min_heading_level: 3
+toc_max_heading_level: 3
 ---
 
 import Figure from '@site/src/components/Figure/Figure';
 import Chips from "/src/components/Chips/Chips";
 
-# Scenario: I've lost my passphrase
+
+# I've lost my passphrase
 
 <div style={{display: "flex", gap: "1rem"}}>
   <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
   <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
 </div>
 
-## Description
+## Introduction
 
-This page is a step-by-step user guide on how to proceed in case of a passphrase loss.
+This page is a step-by-step user guide on how to proceed in case of a passphrase loss. When trying to log in, you notice that you don't know your passphrase anymore. This documentation explains how to regain access to your account.
 
-## Steps
 
-### Step 0: Help, I lost my passphrase
-
-:::info[Step.0]
-When trying to log in, I notice that I do not have my private key. As the above picture is showing, I can click on "Help, I lost my passphrase".
+:::warning
+To initiate the passphrase recovery process, the administrator must enable the account recovery feature in **Organisation Settings > Account Recovery**. The user will then be prompted to confirm their agreement to share a copy of their private key and passphrase during setup.
 :::
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step0.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step0.png"
   alt="Help, I lost my private passphrase"
   caption="fig. Help, I lost my private passphrase"
+  size={{ width: 500, height: 549 }}
 />
 
-### Step 1: Request account recovery
+### Step 1. Request account recovery
 
-:::info[Step.1]
-As I lost my passphrase, I can click on the button "Request account recovery".
-:::
+As you lost your passphrase, you can click on the button "Request account recovery".
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step1.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step1.png"
   alt="Request account recovery"
   caption="fig. Request account recovery"
+   size={{ width: 500, height: 500 }}
 />
 
-### Step 2: Check your mailbox
+### Step 2. Check your mailbox
 
-:::info[Step.2]
-When I'm ending up on this screen, I know that an email has been sent to my mailbox in order to start the account recovery process.
-:::
+When your ending up on this screen, you know that an email has been sent to your mailbox in order to start the account recovery process.
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step2-0.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step2.png"
   alt="Check your mailbox"
   caption="fig. Check your mailbox"
+  size={{ width: 500, height: 500 }}
 />
 
-:::info[Step.2]
-Receiving this email, I can click on "Start recovery".
-:::
+
+Receiving this email, you can click on "Start recovery".
+
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step2-1.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step3.png"
   alt="Start recovery"
   caption="fig. Start recovery"
+   size={{ width: 500, height: 500 }}
 />
 
-### Step 3: Choose a new passphrase
+### Step 3. Choose a new passphrase
 
-:::info[Step.3]
-Here, I need to choose a new passphrase and click on "Next".
-:::
+Here, you need to choose a new passphrase and click on "Next".
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step3.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step4.png"
   alt="Choose a new passphrase"
   caption="fig. Choose a new passphrase"
+  size={{ width: 500, height: 500 }}
 />
 
-### Step 4: Customise the security token
+### Step 4. Customise the security token
 
-:::info[Step.4]
-I'm choosing here three letters and a colour to be able to quickly verify that the form is coming from passbolt, and click on "Next".
-:::
+Here you need to choose three letters and a colour to be able to quickly verify that the form is coming from passbolt, and click on "Next".
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step4.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step5.png"
   alt="Customise the security token"
   caption="fig. Customise the security token"
+  size={{ width: 500, height: 549 }}
 />
 
-### Step 5: Please wait, while your request is processed
+### Step 5. Please wait, while your request is processed
 
-:::info[Step.5]
-When I'm ending up on this screen, I know that an email has been sent to administrators in order to accept my account recovery request. I need to wait until the approval which will come by email.
-:::
+When your ending up on this screen, you know that an email has been sent to administrators in order to accept your account recovery request. You need to wait until the approval which will come by email.
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step5-0.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step6.png"
   alt="Please wait, while your request is processed"
   caption="fig. Please wait, while your request is processed"
+  size={{ width: 500, height: 500 }}
 />
 
-:::info[Step.5]
-Receiving this email, I can click on "Complete account recovery".
-:::
+Receiving this email, you can click on "Complete account recovery".
 
 :::caution
 This link must be opened in the same web browser the passphrase was reset.
 :::
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step5-1.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step7.png"
   alt="Complete account recovery"
   caption="fig. Complete account recovery"
+  size={{ width: 500, height: 500 }}
 />
 
-### Step 6: Complete recovery
+### Step 6. Complete recovery
 
-:::info[Step.6]
-Here, I need to enter the new passphrase I chose, while checking the security token customisation. When entered, I can click on "Complete recovery".
-:::
+
+Here, you need to enter the new passphrase you have chosen, while checking the security token customisation. When entered, you can click on "Complete recovery".
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step6.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step8.png"
   alt="Complete recovery"
   caption="fig. Complete recovery"
+  size={{ width: 500, height: 549 }}
 />
 
-### Step 7: Store your recovery kit in a safe place
+### Step 7. Store your recovery kit in a safe place
 
-:::info[Step.7]
-Time for me to store my new recovery kit in a safe place, to tick the box "I safely store my recovery kit", and to click on "Next".
-:::
+
+Now you need to store your new recovery kit in a safe place, to tick the box "I safely store my recovery kit", and to click on "Next".
 
 <Figure
-  src="/img/help/2025/12/account-recovery-scenario-passphrase-step7.png"
+  src="/img/help/2026/10/account-recovery-scenario-passphrase-step9.png"
   alt="Store your recovery kit in a safe place"
   caption="fig. Store your recovery kit in a safe place"
+  size={{ width: 500, height: 500 }}
 />
 
-## The end
-
-At this stage, you should have recovered a full access to your passbolt account!  
+At this stage, you should have recovered a full access to your passbolt account! If you still have some issues you can contact the [support team](https://passbolt.com/contact/support).
 Thank you for reading.

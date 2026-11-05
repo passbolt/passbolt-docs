@@ -90,16 +90,16 @@ userView:
               is_admin: true
               created: "2024-07-22T16:01:07+00:00"
           profile:
-              id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
-              user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              first_name: "Ada"
-              last_name: "Lovelace"
-              created: "2024-07-03T12:52:06+00:00"
-              modified: "2024-07-03T12:52:06+00:00"
-              avatar:
-                url:
-                  medium: "https://passbolt.local/img/avatar/user_medium.png"
-                  small: "https://passbolt.local/img/avatar/use.png"
+            id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
+            user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            first_name: "Ada"
+            last_name: "Lovelace"
+            created: "2024-07-03T12:52:06+00:00"
+            modified: "2024-07-03T12:52:06+00:00"
+            avatar:
+              url:
+                medium: "https://passbolt.local/img/avatar/user_medium.png"
+                small: "https://passbolt.local/img/avatar/use.png"
           gpgkey:
             id: "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec"
             user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
@@ -156,16 +156,16 @@ userUpdate:
               is_admin: true
               created: "2024-07-22T16:01:07+00:00"
           profile:
-              id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
-              user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              first_name: "Freddy"
-              last_name: "Mercury"
-              created: "2024-07-03T12:52:06+00:00"
-              modified: "2024-07-03T12:52:06+00:00"
-              avatar:
-                url:
-                  medium: "https://passbolt.local/img/avatar/user_medium.png"
-                  small: "https://passbolt.local/img/avatar/use.png"
+            id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
+            user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            first_name: "Freddy"
+            last_name: "Mercury"
+            created: "2024-07-03T12:52:06+00:00"
+            modified: "2024-07-03T12:52:06+00:00"
+            avatar:
+              url:
+                medium: "https://passbolt.local/img/avatar/user_medium.png"
+                small: "https://passbolt.local/img/avatar/use.png"
           gpgkey:
             id: "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec"
             user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
@@ -217,16 +217,16 @@ userAdd:
           disabled: null
           groups_users: []
           profile:
-              id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
-              user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              first_name: "Ada"
-              last_name: "Lovelace"
-              created: "2024-07-03T12:52:06+00:00"
-              modified: "2024-07-03T12:52:06+00:00"
-              avatar:
-                url:
-                  medium: "https://passbolt.local/img/avatar/user_medium.png"
-                  small: "https://passbolt.local/img/avatar/use.png"
+            id: "920edf1e-5ce8-4da4-a8fc-21040fe78d09"
+            user_id: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            first_name: "Ada"
+            last_name: "Lovelace"
+            created: "2024-07-03T12:52:06+00:00"
+            modified: "2024-07-03T12:52:06+00:00"
+            avatar:
+              url:
+                medium: "https://passbolt.local/img/avatar/user_medium.png"
+                small: "https://passbolt.local/img/avatar/use.png"
           gpgkey: null
           role:
             id: "c2f96fb1-611d-466d-80fb-e82beba5ed87"

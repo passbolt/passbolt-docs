@@ -120,7 +120,6 @@ metadataKeyTypeFilterNotValid:
         $ref: "examples.yml#/badRequest/response"
 
 
-
 accessRestrictedToAdministrators:
   description: "Access restricted"
   content:

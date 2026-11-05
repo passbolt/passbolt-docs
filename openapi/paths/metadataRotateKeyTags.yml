@@ -2,7 +2,7 @@ get:
   summary: "Get tags with expired keys"
   description: |
     > *This endpoint is available since version 5.1.*
-    
+
     See the tags that are using an expired key that needs to/can be rotated. Only administrators can query this endpoint.
   security:
     - bearerHttpAuthentication: []

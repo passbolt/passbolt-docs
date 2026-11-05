@@ -1,0 +1,112 @@
+---
+title: Email deliverability (SPF, DKIM, DMARC)
+description: Configure SPF, DKIM, and DMARC DNS records so passbolt emails reach your users' inboxes.
+sidebar_label: Email Deliverability
+sidebar_position: 20
+hide_table_of_contents: false
+---
+import Chips from "/src/components/Chips/Chips";
+
+<div style={{display: "flex", gap: "1rem"}}>
+  <Chips link="https://www.passbolt.com/ce/docker" isUnderMainTitle={true}>CE</Chips>
+  <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
+</div>
+
+## Overview
+
+passbolt sends all email through the SMTP relay configured for your instance, either in [Organisation settings](/admin/emails/email-server/)
+or in `passbolt.php` and environment variables. Modern email
+security standards (SPF, DKIM, and DMARC) use DNS records to let receiving mail servers verify
+that a message is legitimate. If those records are missing or incorrect, security gateways may block
+or quarantine passbolt emails before they reach your users.
+
+## Find your sender domain
+
+The domain you need to configure DNS records for is the one in the **Sender email** field. Go to
+&#9881; > **Organisation settings** > **Email server** (see [Email server settings](/admin/emails/email-server/))
+and note the address in that field. If your instance is configured through `passbolt.php` or environment variables
+instead, the sender address is the `from` address in `passbolt.php`, or the `EMAIL_DEFAULT_FROM` value for environment variables. The domain part (everything after the `@`) is what your SPF,
+DKIM, and DMARC records must be published on.
+
+## SPF
+
+SPF (Sender Policy Framework) tells receiving mail servers which servers are authorised to send
+email on behalf of your domain. The receiving server checks the public IP of the actual sending
+server against your SPF record; if that IP is not listed, the SPF check does not pass (with the `~all`
+used in the examples below, the result is a soft fail).
+
+:::important
+The SPF record must list the **public IP of the SMTP relay** that delivers your email to the
+internet, not the internal IP of the passbolt server. A private address such as `192.168.x.x` or
+`10.x.x.x` is only reachable inside your network and is never visible to external mail servers.
+:::
+
+The correct SPF entry depends on how your SMTP relay is set up.
+
+**External relay (SendGrid, Amazon SES, Mailjet, Brevo, or similar)**
+
+Use the provider's `include:` mechanism rather than a specific IP address. Each provider publishes
+the exact value in their documentation, and also says which domain the record belongs on. Some
+providers send with their own envelope-from (Return-Path) domain, or with a subdomain of yours, and
+the SPF check is made against that domain, not the sender domain. Follow your provider's domain
+authentication instructions for where to publish it. For example:
+
+```
+v=spf1 include:<provider-spf-domain> ~all
+```
+
+**Own outbound mail server**
+
+Use the public IP that server presents to the internet:
+
+```
+v=spf1 ip4:<your-public-ip> ~all
+```
+
+Publish this as a TXT record in DNS for the sender domain you identified above, or for the domain
+your provider tells you to use. Only one SPF record
+is allowed per domain; if one already exists, add the new mechanism to it rather than creating a
+second record.
+
+## DKIM
+
+DKIM (DomainKeys Identified Mail) adds a cryptographic signature to outgoing messages. Receiving
+servers verify the signature against a public key published in your DNS, confirming the message has
+not been altered in transit.
+
+passbolt does not perform DKIM signing itself. Signing is handled by your SMTP relay.
+
+- **External relay**: your provider's dashboard has a domain verification or domain authentication
+  section. Follow it, then add the DNS records it gives you. Depending on the provider, these are
+  TXT or CNAME records.
+- **Own mail server**: configure DKIM signing on the mail server directly (for example, using
+  OpenDKIM with Postfix).
+
+## DMARC
+
+DMARC (Domain-based Message Authentication, Reporting and Conformance) ties SPF and DKIM together.
+A DMARC check passes when at least one of the following alignment conditions holds:
+
+- SPF passes **and** the envelope-from (Return-Path) domain is aligned with your From domain.
+- DKIM passes **and** the DKIM signing domain (`d=`) is aligned with your From domain.
+
+By default, aligned means the two domains share the same organisational domain: `bounce.example.com`
+is aligned with `example.com`. A stricter, exact-match mode can be set in the DMARC record.
+
+:::note
+When passbolt relays through an external provider, the provider may use its own envelope address.
+In that case SPF alignment may not hold even with a correct SPF record. Setting up DKIM via your
+relay's domain authentication feature is the reliable way to achieve DMARC alignment.
+:::
+
+A minimal DMARC record to start with:
+
+```
+v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain.com
+```
+
+`p=none` reports failures without blocking email, which lets you verify your setup before enforcing
+a stricter policy. Once you confirm that all legitimate passbolt email is passing, move to
+`p=quarantine` or `p=reject`.
+
+Publish this as a TXT record at `_dmarc.yourdomain.com`.

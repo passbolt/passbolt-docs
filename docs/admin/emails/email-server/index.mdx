@@ -99,6 +99,8 @@ The **send test email** button uses the values currently displayed in the form, 
 After a successful test, save the settings, then verify the saved configuration from the command line: `passbolt send_test_email` reads the settings the queue worker will use. See the [email troubleshooting page](/hosting/email/troubleshooting/) for the commands.
 :::
 
+Once email sends, publish SPF, DKIM, and DMARC records for your sender domain so receiving servers don't quarantine passbolt email. See [Email deliverability](/admin/emails/email-deliverability/).
+
 ## Email digest
 
 To avoid flooding inboxes during busy operations (an import, a large share, a group reshuffle), passbolt groups queued notifications before sending them. Notifications for the same recipient, triggered by the same user and belonging to the same kind of activity are combined:

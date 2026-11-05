@@ -133,14 +133,6 @@ Setting `tls => true` against a port 465 implicit-TLS server typically fails wit
 
 On Docker, the same applies to the environment variables: `EMAIL_TRANSPORT_DEFAULT_HOST=ssl://smtp.example.com` with `EMAIL_TRANSPORT_DEFAULT_PORT=465`, or a plain host with `EMAIL_TRANSPORT_DEFAULT_PORT=587` and `EMAIL_TRANSPORT_DEFAULT_TLS=true`. See the [email server configuration examples](/admin/emails/email-server/#configure-smtp-with-passbolt-373-or-earlier-version) for the `passbolt.php` form.
 
-## Reason 8: The recipient mailbox does not exist yet
-
-When a user is created, through the users workspace, the `register_user` command or directory sync, the invitation email is queued immediately and sent by the email cron job within about a minute. If the user's mailbox was created in the mail system moments earlier and has not finished provisioning, the SMTP server rejects the message. This race condition is common when onboarding scripts create the mailbox and the passbolt account together.
-
-The rejection is recorded in the email queue, and passbolt retries on the following cron runs, up to four delivery attempts in total, then stops trying without further notice. You can see these entries and their errors with the `show_queued_emails --failed` command described [below](#listing-email-queue-entries).
-
-Once the mailbox accepts mail, an administrator can select the user in the users workspace and use the **Resend invite** action, available for any user who has not yet completed their setup. To avoid the race entirely, create mailboxes first and wait until they accept mail before creating the passbolt accounts.
-
 ## Listing email queue entries
 
 You can use the `show_queued_emails` passbolt command to display email queue entries from the database. This is useful when there is an issue sending emails as it will output any errors that have been logged with sending emails.

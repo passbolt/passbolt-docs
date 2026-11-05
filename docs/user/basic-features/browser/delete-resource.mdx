@@ -3,10 +3,11 @@ title: How to Delete a Resource
 description: How to Delete a Resource
 slug: delete-resource
 sidebar_position: 5
-sidebar_label: Delete Resource
+sidebar_label: Delete
 ---
 
 import Chips from "/src/components/Chips/Chips";
+import Figure from '/src/components/Figure/Figure';
 
 # Deleting a password
 
@@ -16,17 +17,15 @@ import Chips from "/src/components/Chips/Chips";
   <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
 </div>
 
-1.  Login and/or go to the password workspace
-2.  In the list, click on the password(s) you wish to delete
-3.  Click on the "More" button on top of the password list
-4.  Select the "Delete" option.
-5.  Click "Delete" to confirm.
+1. Go to the passwords workspace.
+2. Select the password, or passwords, you want to delete.
+3. Click **Delete** in the toolbar above the list.
+4. Confirm with **Delete**.
 
-## Pro tip:
+<Figure src="img/help/2026/10/delete-resource-confirm-dialog.png"
+        alt="The Delete resource confirmation dialog, naming the resource and warning that deletion is permanent"
+        caption="fig. The delete confirmation, with the selected resource named in the question"/>
 
-- Alternatively you can right click on a password and then choose the "Delete" option in the contextual menu.
-- You can also delete a whole folder of passwords by:
-    - clicking on the "..." button next to the folder name and select the "Delete" option
-        - or right click on any folder and choose the "Delete" option in the contextual menu
-    - checking "Also delete items inside this folder", otherwise all passwords will be moved in the root folder
-    - clicking "Delete" to confirm
+Right-clicking a password and choosing **Delete** does the same thing.
+
+Deleting a whole folder, and what happens to what is inside it, is covered in [manage folders](/user/advanced-features/folders/).

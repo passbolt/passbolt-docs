@@ -1,0 +1,83 @@
+---
+title: How to Use Folders
+description: How to create, rename, share and delete folders, and what each action does to permissions
+sidebar_label: Manage folders
+hide_table_of_contents: false
+---
+
+import Chips from "/src/components/Chips/Chips";
+import Figure from '/src/components/Figure/Figure';
+
+<div style={{display: "flex", gap: "1rem"}}>
+  <Chips link="https://www.passbolt.com/ce/docker" isUnderMainTitle={true}>CE</Chips>
+  <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
+  <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
+</div>
+
+Folders organise your resources into the tree shown on the left of the passwords workspace. Each folder carries its own permissions, so a folder is also a way to give people access to everything it contains. This page covers creating, renaming, sharing, exporting and deleting folders. Moving them is a subject of its own, covered in [How to Move Resources and Folders](/user/advanced-features/move-resources/).
+
+The actions below live in the folder's contextual menu. Right-click a folder in the tree to open it, or click the **...** button that appears next to the folder name. Where you lack the rights, **Create folder**, **Rename**, **Share** and **Delete** are greyed out rather than hidden. **Export** is the exception: it disappears from the menu entirely when exporting is turned off.
+
+<Figure src="img/help/2026/10/folders-contextual-menu.png"
+        alt="The contextual menu on a folder, listing Create folder, Rename, Share, Export and Delete"
+        caption="fig. The folder contextual menu"/>
+
+## Create a folder
+
+There are three ways to open the creation dialog:
+
+1. Click **Create** at the top left of the passwords workspace, then **Folder**.
+2. Right-click a folder in the tree and select **Create folder** to create inside it.
+3. Right-click the title of the folders tree and select **Create folder** to create at the root.
+
+Give the folder a name and click **Save**. The field holds 256 characters and warns you as you reach the limit, in case what you pasted was cut short. When you use the **Create** button, the folder is created inside the folder currently selected in the tree, or at the root when none is selected.
+
+<Figure src="img/help/2026/10/folders-create-dialog.png"
+        alt="The Create a new folder dialog with an empty name field"
+        caption="fig. The Create a new folder dialog. The dialog is the same whichever of the three routes you take, so it does not tell you where the folder will land"/>
+
+Where the folder lands decides who can see it:
+
+- Created at the root, it is personal: you are its owner and nobody else sees it.
+- Created inside a shared folder, it takes the permissions of its parent, so everyone with access to the parent folder gets the same access to the new folder.
+
+To create inside a shared folder you need **can update** on that folder.
+
+## Rename a folder
+
+Select **Rename** in the folder's contextual menu, enter the new name and confirm. Renaming a shared folder needs **can update** on it; your personal folders you can always rename.
+
+## Share a folder
+
+Select **Share** in the folder's contextual menu. Only the folder's owner can share it.
+
+The dialog works the same way as [sharing a resource](/user/basic-features/browser/share-resource/). The changes are applied to the folder and to everything inside it, subfolders and resources alike, with one restriction: only the items you own are updated. Items inside the folder that belong to somebody else keep their current permissions.
+
+<Figure src="img/help/2026/10/folders-share-dialog.png"
+        alt="The Share folder dialog listing who already has access, each with a permission dropdown"
+        caption="fig. The Share folder dialog. Existing access is listed first, with the permission each person or group holds"/>
+
+## Export a folder
+
+Select **Export** in the folder's contextual menu. passbolt gathers the folder, every folder nested inside it however deep, and all the resources they hold, then opens the usual export dialog where you choose the format and enter your passphrase.
+
+This is the same export covered in [exporting your passwords](/user/basic-features/browser/export/), so the same format rules apply.
+
+:::note[Export may not be there]
+**Export** only appears when exporting is enabled on your instance and your role is allowed to use it. If you cannot see it in the menu, that is why, and it is your administrator who decides.
+:::
+
+## Delete a folder
+
+Select **Delete** in the folder's contextual menu. You need **can update** on the folder. A dialog asks what should happen to the content:
+
+- Leave **Also delete items inside this folder** unticked and only the folder disappears: everything it contained moves to the root of your workspace.
+- Tick it and the content is deleted with the folder. Items you are not allowed to delete are not removed; they move to the root instead.
+
+<Figure src="img/help/2026/10/folders-delete-dialog.png"
+        alt="The Delete folder confirmation with the Also delete items inside this folder checkbox unticked"
+        caption="fig. The delete confirmation. The checkbox decides what happens to the contents"/>
+
+:::caution[Deleting is final]
+There is no undo, and when the folder was shared, other users may lose access to what was inside. Check what the folder contains before confirming.
+:::

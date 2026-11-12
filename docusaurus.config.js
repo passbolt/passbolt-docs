@@ -319,7 +319,7 @@ const config = {
           { from: '/hosting/faq/what-are-minimum-server-requirements/', to: '/hosting/requirements/' },
           { from: '/hosting/faq/how-to-increase-auto-logout-time/', to: '/hosting/session-timeout/' },
           { from: '/hosting/faq/how-to-update-my-subscription-key/', to: '/admin/subscription/update-subscription-key/' },
-          { from: '/user/settings/change-passphrase/', to: '/user/faq/change-passphrase/' },
+          { from: '/user/settings/browser/change-passphrase/', to: '/user/faq/change-passphrase/' },
           { from: '/user/basic-features/browser/download-recovery-kit/', to: '/user/faq/download-recovery-kit/' },
           { from: '/user/introduction/what-is-my-passbolt-url/', to: '/user/faq/what-is-my-passbolt-url/' },
 

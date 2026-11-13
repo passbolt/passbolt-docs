@@ -18,7 +18,7 @@ You can check which selectors are used on a webpage by right-clicking on the use
       src="/img/help/2026/10/autofill.png"
       alt="Inspect the input field"
       caption="fig. Inspect the input field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 400 }}
     />
 
 You will then see the HTML source code of the webpage. What matters here is the section related to the input field. In this example, Passbolt is able to detect the input field because the `name` and `id` attributes follow W3C web standards for form autofill.
@@ -27,7 +27,7 @@ You will then see the HTML source code of the webpage. What matters here is the 
       src="/img/help/2025/08/email-field-inspect.png"
       alt="Inspect the username field"
       caption="fig. Inspect the username field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 But, in the following example, the username input field uses attributes that are not supported by Passbolt, which prevents the extension from autofilling the username.
@@ -36,7 +36,7 @@ But, in the following example, the username input field uses attributes that are
       src="/img/help/2025/08/username-field-inspect.png"
       alt="Inspect the username field"
       caption="fig. Inspect the username field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 However, the password input field uses an `id` that is recognized by Passbolt, so in this case, autofill will only be available for the password field.
@@ -45,7 +45,7 @@ However, the password input field uses an `id` that is recognized by Passbolt, s
       src="/img/help/2025/08/password-field-inspect.png"
       alt="Inspect the password field"
       caption="fig. Inspect the password field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 

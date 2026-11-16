@@ -1,6 +1,6 @@
 ---
 title: TOTP
-description: How to create a TOTP on Mobile application
+description: How to create a TOTP in the mobile application
 ---
 
 import Figure from '/src/components/Figure/Figure';
@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
   <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
 </div>
 
-Since version 4.3.0, Passbolt supports creation of TOTP (Time-based One Time Password).
+Since version 4.3.0, passbolt supports the creation of TOTP (Time-based One Time Password).
 
 TOTP is a mechanism that generates a unique and temporary password based on the current time. This dynamic code can be used on its own or in combination with a static password, offering an additional layer of security compared to traditional password-only systems.
 
@@ -22,7 +22,7 @@ TOTP is a mechanism that generates a unique and temporary password based on the 
   <TabItem value="iOS" label="iOS" default>
 ## iOS
 
-On the iOS application, there is a new section called "TOTP"
+On the iOS application, there is a new section called "TOTP".
 
 <Figure
   size={{
@@ -36,7 +36,7 @@ On the iOS application, there is a new section called "TOTP"
   alt="iOS - Empty TOTP"
 />
 
-In order to create a new TOTP, you'd need to click on "Create"
+To create a new TOTP, tap "Create".
 
 <Figure
   size={{
@@ -50,9 +50,9 @@ In order to create a new TOTP, you'd need to click on "Create"
   alt="iOS - TOTP Creation"
 />
 
-That will open a menu that will let you choose between scanning a QR code or create a TOTP manually, for this tutorial we assume that you'd need to create it manually.
+This opens a menu where you can choose between scanning a QR code and creating a TOTP manually. This tutorial follows the manual creation.
 
-For the TOTP manual creation, you will have to fill three fields:
+For the TOTP manual creation, you will have to fill in three fields:
 
 1. Name, which is the label of the resource
 2. URL, which is the fullBaseUrl of the resource
@@ -70,7 +70,7 @@ For the TOTP manual creation, you will have to fill three fields:
   alt="iOS - TOTP Configuration"
 />
 
-You do have the possibility to link this TOTP to an existing password but that's optional. You can also create a standalone TOTP instead.
+You can link this TOTP to an existing password, but that's optional. You can also create a standalone TOTP instead.
 
 <Figure
   size={{
@@ -84,10 +84,10 @@ You do have the possibility to link this TOTP to an existing password but that's
   alt="iOS - Link TOTP to an existing password"
 />
 
-There is also an advanced settings part in order to adjust the **expiry, length and algorithm**
+There is also an advanced settings section to adjust the **expiry, length and algorithm**.
 
 :::warning
-Advanced settings have to match the TOTP provider settings otherwise it won't work.
+Advanced settings have to match the TOTP provider settings, otherwise it won't work.
 :::
 
 <Figure
@@ -102,7 +102,7 @@ Advanced settings have to match the TOTP provider settings otherwise it won't wo
   alt="iOS - TOTP Advanced Settings"
 />
 
-Once created, you will see a success message "TOTP has been created." then you will be able to preview the TOTP code when you need it.
+Once created, you will see a success message "TOTP has been created.", then you will be able to preview the TOTP code when you need it.
 
 <Figure
   size={{
@@ -120,7 +120,7 @@ Once created, you will see a success message "TOTP has been created." then you w
   <TabItem value="android" label="Android">
     ## Android
 
-    On the Android application, there will be a new section called "TOTP"
+    On the Android application, there is a new section called "TOTP".
 
 <Figure
   size={{
@@ -128,13 +128,13 @@ Once created, you will see a success message "TOTP has been created." then you w
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_empty_totp.jpg'
+    '/img/help/2026/11/totp_android_empty_totp.png'
   }
   caption="fig. Android - Empty TOTP"
   alt="Android - Empty TOTP"
 />
 
-In order to create a new TOTP, you'd need to click on "+" icon
+To create a new TOTP, tap the "+" icon.
 
 <Figure
   size={{
@@ -142,15 +142,15 @@ In order to create a new TOTP, you'd need to click on "+" icon
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_creation.jpg'
+    '/img/help/2026/11/totp_android_creation.png'
   }
   caption="fig. Android - TOTP Creation"
   alt="Android - TOTP Creation"
 />
 
-That will open a menu that will let you choose between scanning a QR code or create a TOTP manually, for this tutorial we assume that you'd need to create it manually.
+This opens your camera to scan a QR code. You can also tap "Or create TOTP manually" to create a TOTP yourself, which this tutorial follows.
 
-For the TOTP manual creation, you will have to fill three fields:
+For the TOTP manual creation, you will have to fill in three fields:
 
 1. Name, which is the label of the resource
 2. URL, which is the fullBaseUrl of the resource
@@ -162,13 +162,13 @@ For the TOTP manual creation, you will have to fill three fields:
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_configuration.jpg'
+    '/img/help/2026/11/totp_android_configuration.png'
   }
   caption="fig. Android - TOTP Configuration"
   alt="Android - TOTP Configuration"
 />
 
-You do have the possibility to link this TOTP to an existing password but that's optional. You can also create a standalone TOTP instead.
+You can link this TOTP to an existing password, but that's optional. You can also create a standalone TOTP instead.
 
 <Figure
   size={{
@@ -176,16 +176,16 @@ You do have the possibility to link this TOTP to an existing password but that's
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_link_to_password.jpg'
+    '/img/help/2026/11/totp_android_link_to_password.png'
   }
   caption="fig. Android - Link TOTP to an existing password"
   alt="Android - Link TOTP to an existing password"
 />
 
-There is also an advanced settings part in order to adjust the  **expiry, length and algorithm**
+There is also an advanced settings section to adjust the **expiry, length and algorithm**.
 
 :::warning
-Advanced settings have to match the TOTP provider settings otherwise it won't work.
+Advanced settings have to match the TOTP provider settings, otherwise it won't work.
 :::
 
 <Figure
@@ -194,13 +194,13 @@ Advanced settings have to match the TOTP provider settings otherwise it won't wo
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_advanced_settings.jpg'
+    '/img/help/2026/11/totp_android_advanced_settings.png'
   }
   caption="fig. Android - TOTP Advanced Settings"
   alt="Android - TOTP Advanced Settings"
 />
 
-Once created, you will see a success message then you will be able to preview the TOTP code when you need it.
+Once created, you will see a success message, then you will be able to preview the TOTP code when you need it.
 
 <Figure
   size={{
@@ -208,7 +208,7 @@ Once created, you will see a success message then you will be able to preview th
     height: 'auto',
   }}
   src={
-    '/img/help/2023/10/totp_android_code_preview.jpg'
+    '/img/help/2026/11/totp_android_code_preview.png'
   }
   caption="fig. Android - TOTP Preview"
   alt="Android - TOTP Preview"

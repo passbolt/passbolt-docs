@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting Passbolt Windows Application
-description: A guide for how to troubleshoot your Passbolt Windows Application
+description: How to troubleshoot the passbolt Windows application
 sidebar_label: Troubleshooting
 hide_table_of_contents: false
 ---
@@ -9,14 +9,14 @@ import Figure from '/src/components/Figure/Figure';
 
 # Troubleshooting Windows Application
 
-Passbolt Windows Application is something that has been a lot requested from the community, this page is dedicated to troubleshoot the potential errors that can happen throughout the configuration process.
+The passbolt Windows application has been much requested by the community. This page covers the errors that can happen during the configuration process.
 
 ## Account-Kit
-The account kit is needed in order to configure the windows application, this can be downloaded from *Profile > Desktop app setup > Download your account kit*
+The account kit is needed to configure the Windows application. You can download it from *Profile > Desktop app setup > Download your account kit*
 
 <Figure
   src={
-    '/img/help/2024/06/account-kit.png'
+    '/img/help/2026/11/account-kit.png'
   }
   alt={'Download the Account Kit'}
   caption={'fig. Download the Account Kit'}
@@ -24,16 +24,16 @@ The account kit is needed in order to configure the windows application, this ca
 
 ## Certificates
 :::info[IMPORTANT]
-The windows application requires HTTPS to work.
+The Windows application requires HTTPS to work.
 :::
 
 ### Which certificate are you using?
 
 #### Let's Encrypt
-There is usually no server issues with a certificate issued by a root CA (here, Let's Encrypt), you should be able to upload the account kit and proceed further without any issues.
+There are usually no server issues with a certificate issued by a root CA (here, Let's Encrypt), you should be able to upload the account kit and proceed further without any issues.
 
 #### Self-signed certificate
-If you've chose to use a self-signed certificate, you need to trust it on your OS, but before proceeding, you have to download the certificate.
+If you chose to use a self-signed certificate, you need to trust it on your OS, but before proceeding, you have to download the certificate.
 
 
 - Navigate to the instance URL and click on "Unsecure connexion"
@@ -72,34 +72,34 @@ Now that the file has been downloaded:
 - Install Certificate
 - Choose Local Machine (otherwise it will ask to do it every two weeks)
   - Click "Yes"
-- Place all certificate in the following store
+- Place all certificates in the following store
 - Browse the folder path
   - Trusted Root Certificate Authorities (CA)
 - Click on "Finish"
 
-That's it! You should not face any errors while configuring the windows application and importing your account kit.
+That's it! You should not face any errors while configuring the Windows application and importing your account kit.
 
 ## Server error
-If after following the steps above, it is not working, you might be encountering a server internal error.
+If after following the steps above, it is not working, you might be encountering an internal server error.
 <Figure
   src={
-    '/img/help/2024/06/server-internal-error.png'
+    '/img/help/2026/11/server-internal-error.png'
   }
   alt={'Passbolt Server Internal Error'}
   caption={'Passbolt Server Internal Error'}
 />
 
-You may have to manually clear the windows credentials manager.
+You may have to manually clear the Windows Credential Manager.
 
 - Search for "Credentials Manager"
 - Go to "Web Credentials"
-  - It should have only three web credentials object
+  - It should have only three web credential objects
     - Delete them
 - Proceed again to the installation of the certificate
 
 ### Still not working?
 
-If you run into any issues, this is usually related to one of these three behaviour.
+If you run into any issues, this is usually related to one of these three causes.
 
 - There is still cache data in *Credentials Manager > Web Credentials* on Windows
   - Delete the three objects inside
@@ -110,10 +110,10 @@ If you run into any issues, this is usually related to one of these three behavi
 
 ## MSIX Bundle
 
-While installing the windows application through our [GitHub releases page](https://github.com/passbolt/passbolt-windows/releases), it is possible to encounter some issues. Here is listed the one we've seen so far.
+While installing the Windows application through our [GitHub releases page](https://github.com/passbolt/passbolt-windows/releases), it is possible to encounter some issues. Here are the ones we've seen so far.
 
 ### Version not supported
-Before going deeper in the investigation, we recommend double-checking that you are using a [supported version](https://learn.microsoft.com/en-us/windows/msix/supported-platforms). Windows describe the different support for the different versions of windows.
+Before investigating further, we recommend double-checking that you are using a [supported version](https://learn.microsoft.com/en-us/windows/msix/supported-platforms). Microsoft lists which Windows versions support MSIX.
 
 ### Code 0x80070005
 
@@ -128,13 +128,13 @@ You can read more in [Microsoft's MSIX troubleshooting guide](https://learn.micr
 ### Windows 10 LTSC/LTSB
 In the LTSC systems, App Installer and Microsoft Store are not available. One solution is to install the [winget package](https://medium.com/@bonguides25/how-to-fix-windows-cant-open-this-type-of-file-msixbundle-068da587431b). It will install the missing AppX Desktop Deployment automatically.
 
-The other solution would be to enable it into the `service.msc`
+The other solution would be to enable it in `services.msc`
 1. Press the Windows Key + S and type in services.msc.
-2. Find the Microsoft Store Install Service and double-click,
+2. Find the Microsoft Store Install Service and double-click it.
 3. If Disabled, change it to Automatic, click Start and click OK.
 
-If it is still not working
-1. Press the windows key + R and type in msconfig
+If it is still not working:
+1. Press the Windows key + R and type in msconfig
 2. Find the services tab and search Microsoft Store Install Service
 3. Enable it
 

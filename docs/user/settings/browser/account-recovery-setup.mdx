@@ -1,6 +1,6 @@
 ---
 title: "Passbolt Account Recovery: User Setup Guide"
-description: How to opt-in to your organization account recovery program
+description: How to opt in to your organisation's account recovery program
 sidebar_label: Account recovery
 ---
 
@@ -14,7 +14,7 @@ import Chips from "/src/components/Chips/Chips";
   <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
 </div>
 
-The Account Recovery is a feature introduced with passbolt v3.6.0 that helps users to recover their accounts in case of a recovery kit or passphrase loss.
+Account recovery is a feature introduced with passbolt v3.6.0 that helps users recover their accounts if they lose their recovery kit or passphrase.
 
 :::info
 If you are looking for how to set up your account on another machine,  
@@ -31,14 +31,14 @@ However, with passbolt 5.8, we are introducing the ability to create additional 
 
 ## Requirements
 
-You can follow this procedure if you are meeting the following requirements:
+You can follow this procedure if you meet the following requirements:
 
 - You are in possession of a valid user account (you have completed the setup, and you are not suspended),
 - Your organisation is running Passbolt Pro v3.6.0 or higher, or Passbolt Cloud.
 
 ## How does it work?
 
-Depending on the organisation's policy, all users will be able to deposit an encrypted backup of their private keys in passbolt. Backups which can only be unlocked cryptographically by the organisation's administrators.
+Depending on the organisation's policy, all users will be able to deposit an encrypted backup of their private keys in passbolt. Only the organisation's administrators can unlock these backups.
 
 :::danger[YouTube]
 Watch the process of [account recovery from the user and the admin perspective](https://www.youtube.com/watch?v=b-VwI5fCdwE).
@@ -73,7 +73,7 @@ If the account recovery is enabled for the organisation, all users can access th
   size={{ width: 500 }}
 />
 
-If the organisation's account recovery policy is set to *prompt* or *opt-out*, users will be prompted to accept immediately after signing in into passbolt. If they postpone the decision, they could follow the *attention crumbs* (&#10071;) displayed in the interface to go to the account recovery section in the settings later.
+If the organisation's account recovery policy is set to *prompt* or *opt-out*, users will be prompted to accept immediately after signing in to passbolt. If they postpone the decision, they can follow the *attention crumbs* (&#10071;) displayed in the interface to go to the account recovery section in the settings later.
 
 <Figure
   src="/img/help/2025/04/account-recovery-setting.png"
@@ -81,7 +81,7 @@ If the organisation's account recovery policy is set to *prompt* or *opt-out*, u
   caption="fig. Account recovery section in user's settings"
 />
 
-Users will then be able to accept the option by clicking the *review* button. Similarly to the setup process, the settings screen presents different options depending on the organisation's policy (e.g. [The possible organisation's policies](/user/settings/browser/account-recovery-setup/#the-possible-organisations-policies)).
+Users will then be able to accept the option by clicking the *review* button. Similarly to the setup process, the settings screen presents different options depending on the organisation's policy (see [The possible organisation's policies](/user/settings/browser/account-recovery-setup/#the-possible-organisations-policies)).
 
 <Figure
   src="/img/help/2026/11/account-recovery-dialog.png"
@@ -90,10 +90,10 @@ Users will then be able to accept the option by clicking the *review* button. Si
   size={{ width: 500 }}
 />
 
-Users will notice additional information relative to the administrator who enabled the account recovery option.
+Users will notice additional information about the administrator who enabled the account recovery option.
 
 :::danger
-For safety reasons, it is highly recommended to verify carefully these information:
+For safety reasons, it is highly recommended to carefully verify this information:
 
 - Is the administrator known?
 - Is the fingerprint matching the administrator's public key?

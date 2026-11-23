@@ -16,7 +16,7 @@ The [passbolt Ansible lookup plugin](https://github.com/passbolt/passbolt-ansibl
 
 :::important[Requirements]
 - A passbolt server v5 with encrypted metadata enabled; the resources you look up must use the v5 (encrypted metadata) format.
-- On the control node: `ansible-core` 2.20.1, which the repository's `requirements.txt` pins alongside `ansible` 13.2.0, the GnuPG binary, and the `python-gnupg`, `requests` and `jsonschema` Python packages, pinned in the same file. The collection declares no minimum Python version, and its container image is built on Python 3.12.
+- On the control node: `ansible-core`, `ansible`, the GnuPG binary, and the `python-gnupg`, `requests` and `jsonschema` Python packages. The repository's `requirements.txt` pins the versions it is tested with. The collection declares no minimum Python version, and its container image is built on Python 3.12.
 :::
 
 ## Install
@@ -59,10 +59,15 @@ vars:
 
 Both variables are mandatory: a missing one fails the task with "Variable 'passbolt.account_kit' is required but not provided."
 
-Two optional keys sit in the same block:
+Three optional settings are passed as keyword arguments to the lookup itself, not in the `passbolt` block:
 
 - `skip_ssl_verification`, a boolean defaulting to `false`, skips the TLS certificate verification on the calls to the passbolt API. Read the default the right way round: the plugin passes the opposite of this option to its HTTP client, so `false` means verification is active, which is the setting you want.
 - `timeout`, an integer defaulting to `30`, is the number of seconds to wait for the passbolt API to reply. It applies to each HTTP request rather than to the lookup as a whole, and one lookup makes several, the authentication sequence included, so a slow instance can keep a task waiting considerably longer than the value you set.
+- `temporary_keyring`, a boolean defaulting to `false`, runs the lookup in a temporary GnuPG keyring that is deleted at the end of the lookup. The security recommendations below explain when to use it.
+
+```yaml
+"{{ lookup('passbolt.passbolt_lookup.passbolt_lookup', '<resource id>', temporary_keyring=true, timeout=60) }}"
+```
 
 There are no native environment variables. On a CI runner where the secrets live in the runner's secret store, bridge them in the playbook:
 
@@ -79,7 +84,7 @@ The plugin has no multi-factor authentication support: a lookup with an account 
 
 ## Retrieve a secret
 
-Each lookup opens its own API session and logs out afterwards; no API tokens persist between calls. The GnuPG keys it imports do persist, see the security recommendations below. The recommended form is by resource id, which you can read in the web interface URL when a resource is open: `https://your-domain/app/passwords/view/<uuid>`.
+Each lookup opens its own API session and, when it succeeds, logs out afterwards. A failed lookup leaves its refresh token to expire. Unless you set `temporary_keyring`, the GnuPG keys it imports persist, see the security recommendations below. The recommended form is by resource id, which you can read in the web interface URL when a resource is open: `https://your-domain/app/passwords/view/<uuid>`.
 
 ```yaml
 - name: Fetch the database credentials
@@ -118,7 +123,7 @@ When a play needs the same filtered lookup several times, resolve it once at the
 
 - Keep the account kit and the passphrase in Ansible Vault, and never in plain variables or inventory.
 - Add `no_log: true` on tasks that receive secrets, so decrypted values do not land in the Ansible output or CI logs.
-- The plugin imports your private key (and, for shared resources, metadata keys) into the GnuPG keyring of the user running Ansible, and does not remove them. Treat the control node as a durable holder of the key: use a dedicated system user for automation, or point `GNUPGHOME` at a dedicated directory in the environment.
+- By default, the plugin imports your private key (and, for shared resources, metadata keys) into the GnuPG keyring of the user running Ansible, and does not remove them. Set `temporary_keyring=true` to import them into a temporary keyring instead, which is deleted, and its gpg-agent stopped, at the end of each lookup. Without it, treat the control node as a durable holder of the key: use a dedicated system user for automation, or point `GNUPGHOME` at a dedicated directory in the environment.
 - Prefer a dedicated passbolt account for automation, shared only on the resources your playbooks need.
 - Pin the collection to a specific git revision, as shown above.
 

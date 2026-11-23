@@ -8,7 +8,7 @@ hide_table_of_contents: false
 
 ## GPGAuth
 
-> GPGAuth is the legacy authentication method, and will eventually be dropped in favor of JWT-based authentication.
+> GPGAuth is the session-based authentication method, using cookies and a CSRF token. For a new integration, prefer [JWT authentication](#jwt-authentication).
 
 
 ### Used headers throughout login process
@@ -45,7 +45,7 @@ In order to do that, the client generates a challenge token, composed of differe
 
 An example of said challenge string could be `gpgauthv1.3.0|36|10e2074b-f610-42be-8525-100d4e68c481|gpgauthv1.3.0`.
   
-This challenge token is then encrypted with the sever's public key, obtained with a `GET` request to `/auth/verify.json`.
+This challenge token is then encrypted with the server's public key, obtained with a `GET` request to `/auth/verify.json`.
 
 The total payload for server verification has the following structure:
 
@@ -118,11 +118,21 @@ The server now has validated the client's identity, and sets a few headers in it
 
 JWT-based authentication is the preferred way to interact with the Passbolt API.
 
-This approach provides as secure, signed, framework-agnostic and cookie-less authentication system.
-With this authentication method, keep-alives are a thing of the past, which means less requests and greater battery life for clients, while giving
-the server a more precise control over tokens expiry and validity.
+This approach provides a secure, signed, framework-agnostic authentication system that does not depend on a server session or a CSRF token.
+With this authentication method, keep-alives are a thing of the past, which means fewer requests and greater battery life for clients, while giving
+the server a more precise control over token expiry and validity.
 
-JWT-based login is made in only one request, in which both the server and the client's identity is verified and validated.
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /auth/verify.json` | Get the server OpenPGP public key, in `keydata`. |
+| `POST /auth/jwt/login.json` | Log in, and get an access token and a refresh token. |
+| `POST /auth/jwt/refresh.json` | Get a new access token. |
+| `POST /auth/jwt/logout.json` | Revoke refresh tokens. |
+| `GET /auth/jwt/jwks.json`, `GET /auth/jwt/rsa.json` | Get the public key that signs the access tokens, to verify them. |
+
+### Logging in
+
+JWT-based login is made in only one request, in which both the server and the client's identity are verified.
 
 First, the client creates a challenge token in the form of a client-side generated UUID, and encapsulates it in a JSON object:
 
@@ -135,12 +145,20 @@ First, the client creates a challenge token in the form of a client-side generat
 }
 ```
 
-This challenge payload is then signed using the client's key, and finally encrypted with the server's key (available at `/auth/verify.json`).
+This challenge payload is then signed using the client's key, and encrypted with the server's key, available at `/auth/verify.json`.
+Send it with the user ID as the body of a `POST` request to `/auth/jwt/login.json`:
 
-The server then decrypts the payload, checks that the payload's signature is the valid for the `user_id` provided alongside the challenge.
-It has now verified and validated the user attempting to log in.
+```json
+{
+  "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+  "challenge": "-----BEGIN PGP MESSAGE-----..."
+}
+```
 
-The server then replies with the following payload, encrypted with the user's key:
+The server decrypts the payload and checks that its signature is valid for the `user_id` provided.
+It has now verified the user attempting to log in.
+
+The server then replies with a body holding a single `challenge` field. It is encrypted with the user's key, signed with the server's key, and decrypts to:
 
 ```json
 {
@@ -155,27 +173,42 @@ The server then replies with the following payload, encrypted with the user's ke
 The user can then decrypt this payload and validate that the `verify_token` matches the one sent earlier,
 checking that the server was able to decrypt its challenge, and by extension, the server's identity.
 
+Send the access token on every following request, in an `Authorization: Bearer <access_token>` header.
+Requests authenticated this way need no CSRF token, except a refresh that carries the `refresh_token` cookie, see below.
+
 🎉 You are fully authenticated and ready to use the API!
 
-If multi-factor authentication is enabled for the user, then client gets a list of MFA providers in the challenge response,
-such as `"mfa_providers": ["totp", "yubikey"]`.
-The client then has to obtain a MFA token, to be used in conjonction with the `access_token`,
-by using the relevant endpoints in order to be fully authenticated.
+If multi-factor authentication is enabled for the account, the decrypted challenge also holds a `providers` array listing the MFA providers to use, and the next requests are refused until you complete it, see [multi-factor authentication](#multi-factor-authentication).
 
 ### Refreshing the token
 
-Once the `access_token` expired, the client needs to obtain a new one from the server.
+The access token is short-lived: it expires after 5 minutes, and the refresh token after 1 hour, unless your administrator changed these durations.
 
-Each `refresh_token` is to be consumed only once, and a new one is provided with the new `access_token`, in a cookie.
+Once the `access_token` has expired, send the user ID and the refresh token as the body of a `POST` request to `/auth/jwt/refresh.json`:
 
-If MFA is enabled for the account, a new `passbolt_mfa` token is also provided as a cookie.
+```json
+{
+  "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+  "refresh_token": "the refresh token received at login"
+}
+```
+
+The response body holds the new `access_token`. Each `refresh_token` can be used only once: the new one is returned in a `refresh_token` cookie of the same response, not in the body. Read it from the cookie and use it for the next refresh.
+
+Send it in the body, not as a cookie. When the refresh endpoint receives a `refresh_token` cookie, it treats the request as coming from a browser and requires a CSRF token, which a JWT client does not have. If your HTTP client keeps cookies, clear the `refresh_token` cookie before the next refresh.
+
+If the account uses multi-factor authentication, keep sending the same `passbolt_mfa` cookie. The server binds it to the new access token.
+
+### Logging out
+
+Send a `POST` request to `/auth/jwt/logout.json` with the access token. With a `refresh_token` in the body or in a cookie, only that token is revoked. With neither, every refresh token of the user is revoked.
 
 ## Multi-factor authentication
 
 Passbolt supports logging in using multi factor authentication (MFA).
 
 Your client will need to cater for these scenarios if the account you are using has MFA enabled.
-After login and if MFA is required, or when the current MFA authorisation session expires, the current request will be redirected using the HTTP 403 FORBIDDEN code.
+After login and if MFA is required, or when the current MFA authorisation session expires, a JSON (`.json`) request is redirected with an HTTP 302 to `/mfa/verify/error.json`, which answers with the HTTP 403 FORBIDDEN code.
 
 The response, which tells you the different MFA providers available, will look something like this:
 
@@ -206,5 +239,4 @@ Then, you have to make a `POST` request to `https://<your passbolt instance base
 }
 ```
 
-The MFA token is set through the `passbolt_mfa` cookie.
-
+The MFA proof is returned in a `passbolt_mfa` cookie, not in the response body. Store it, and send it with every following request, along with the access token if you use JWT.

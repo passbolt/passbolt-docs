@@ -38,15 +38,11 @@ To use **LDAP with TLS (SSL)**, your LDAP server must present a valid TLS certif
 
 Both STARTTLS and LDAPS require valid TLS certificates. There are two common certificate setups:
 
----
-
 ### Public Certificate Authority (CA)
 
 If your LDAP server uses a TLS certificate from a public CA (e.g., [Let's Encrypt](https://letsencrypt.org/)), the certificate is usually trusted by Passbolt automatically.
 
 > ✅ No extra configuration is typically required.
-
----
 
 ### Private CA or Self-Signed Certificate
 
@@ -100,8 +96,6 @@ ping your_ldap_server.com
 - If ping fails, check or add the IP in `/etc/hosts`
 - If ping works, proceed to test LDAPS with `ldapsearch`
 
----
-
 #### Step 2: Test LDAPS with ldapsearch
 
 :::warning
@@ -125,8 +119,6 @@ ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1)
 ```
 
 > If you see this error, it's likely a trust issue with the LDAPS certificate.
-
----
 
 #### Step 3: Download a Certificate Chain
 
@@ -176,8 +168,6 @@ The utility automatically handles:
 - Chain validation
 - Proper formatting for Passbolt
 
----
-
 ### Step 4: Configure Certificate Trust
 
 #### Option 1: Via `passbolt.php`
@@ -212,8 +202,6 @@ Use either the Passbolt config OR `ldap.conf` (below), **not both**.
 
 These TLS options belong in `passbolt.php` or environment variables. They are separate from the file-based synchronisation settings (domains, filters), which live in `/etc/passbolt/ldap.php`; see the [file-based configuration reference](/admin/user-provisioning/users-directory/advanced-directory-options/#file-based-configuration).
 :::
-
----
 
 ### (Deprecated) Option: Use `ldap.conf`
 
@@ -271,8 +259,6 @@ Add:
 ```bash
 TLS_REQCERT never
 ```
-
----
 
 #### Final Step: Re-Test with ldapsearch
 

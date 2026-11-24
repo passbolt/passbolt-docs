@@ -459,6 +459,12 @@ Processes in batches. Can be scheduled via cron.
 
 Loads an SQL backup back into the database, as the counterpart of the `sql_export` used to produce it.
 
+By default, `sql_export` only exports the structure of the `sessions` and `authentication_tokens` tables, not their data. Add `--include-authentication-tokens` to export the authentication tokens data too.
+
+:::warning
+With this option, the dump contains credentials that may still be valid. Keep it safe.
+:::
+
 **Options:**
 - `--file` - The SQL file to import
 - `--dir` - The directory holding the file (default: the `tmp/cache/database/` directory of the installation)

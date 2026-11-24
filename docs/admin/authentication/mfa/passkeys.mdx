@@ -1,0 +1,55 @@
+---
+title: Configure Passbolt to Use Passkeys
+sidebar_label: Passkeys
+description: How to configure passbolt to use Passkeys
+hide_table_of_contents: false
+---
+
+import Figure from '@site/src/components/Figure/Figure';
+import Chips from "/src/components/Chips/Chips";
+import MfaRecommendation from "/docs/admin/_includes/warning/security_consideration_mfa.mdx";
+
+# How to configure passbolt to use Passkeys
+
+<div style={{display: "flex", gap: "1rem"}}>
+  <Chips link="https://www.passbolt.com/ce/docker" isUnderMainTitle={true}>CE</Chips>
+  <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
+  <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
+</div>
+
+Passbolt CE and Pro Edition since v5.17 support passkeys as a multi factor authentication option.
+
+A passkey is a cryptographic credential that replaces a one-time code with a secure confirmation on the user's device, such as a fingerprint, a face scan or a device PIN. It can also be stored on a hardware security key or in a compatible password manager. The private key never leaves the authenticator and is never shared with the server, which makes passkeys resistant to phishing.
+
+:::important
+Multi Factor Authentication requires HTTPS to work.
+:::
+
+<MfaRecommendation MFA={'Passkeys'} />
+
+## Enable passkeys access
+
+To enable passkeys for the organisation, navigate to the multi-factor authentication administration page: **Organization setting > Multi Factor Authentication**. Then enable the "Passkeys" option and ensure you save these modifications to activate the provider.
+
+<Figure
+  src="/img/help/2026/11/passkeys-passbolt-admin-enable.png"
+  alt="Enable passkeys in Administration settings"
+  caption="fig. Enable passkeys in Administration settings"
+/>
+
+## When a user cannot use their passkey
+
+If a user loses the device or security key holding their passkey, an administrator can remove their multi factor authentication settings so they can enrol again. This is done from the **Manage Users & Group** workspace, in the contextual menu of the user, with **Disable MFA**.
+<Figure
+  src={
+    '/img/help/2025/04/disable-mfa.png'
+  }
+  alt={'Disable MFA from the users workspace'}
+  caption={'fig. Disable MFA from the users workspace'}
+/>
+
+The user can then register a new passkey. If your [MFA policy](/admin/authentication/mfa-policy/) is set to Prompt, they get the invitation to enable multi factor authentication at their next sign-in.
+
+## Setup passkeys as a user
+
+To setup passkeys as multi-factor authentication method, please refer to our [dedicated user guide](/user/advanced-features/mfa/passkeys/).

@@ -1,0 +1,59 @@
+---
+title: Configure your account with Passkeys
+sidebar_label: Passkeys
+description: How to configure your account with Passkeys
+hide_table_of_contents: false
+---
+
+import Figure from '@site/src/components/Figure/Figure';
+import Chips from "/src/components/Chips/Chips";
+
+# How to configure your account with Passkeys
+
+<div style={{display: "flex", gap: "1rem"}}>
+  <Chips link="https://www.passbolt.com/ce/docker" isUnderMainTitle={true}>CE</Chips>
+  <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
+  <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
+</div>
+
+## Setup Passkeys
+
+To setup passkeys as multi-factor authentication method, navigate to the multi-factor authentication user settings page: *Avatar > Manage account > Multi Factor Authentication*. Select the provider "Passkeys" to continue.
+
+The next step will be to create your passskeys. Click on "Add passkeys" when you are ready.
+
+<Figure
+src="/img/help/2026/11/passkeys-setup-welcome.png"
+alt="Passkeys welcome screen"
+caption="fig. Add passkeys"
+/>
+
+Then you will be prompted to create an passkey for your account and you will have to enter your password of your device after this.
+<Figure
+src="/img/help/2026/11/create-passkey.png"
+alt="create passkey"
+caption="fig. create passkey"
+size={{ width: 500 }}
+/>
+Then it will ask you to enter a passkey name to save your passkey.
+<Figure
+src="/img/help/2026/11/save-passkey.png"
+alt="save passkey"
+caption="fig. save passkey"
+size={{ width: 500 }}
+/>
+and thats it! you should be able to see your new passkey.
+<Figure
+src="/img/help/2026/11/new-passkey.png"
+alt="new passkey"
+caption="fig. new passkey"
+/>
+## Authenticate with Passkeys
+
+After setting up passkeys, each time you sign-in to Passbolt, you'll be prompted to authenticate with your passkey. Also if permitted by the "Multi-factor Authentication Policy", passbolt can remember your MFA authentication for a month.
+
+<Figure
+src="/img/help/2026/11/mfa-passkey-login.png"
+alt="Authenticate with Duo"
+caption="fig. Authenticate with Duo"
+/>

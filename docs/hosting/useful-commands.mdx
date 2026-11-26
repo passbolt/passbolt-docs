@@ -455,6 +455,26 @@ Performance may be degraded while running. Always run with `--dry-run` first.
 Processes in batches. Can be scheduled via cron.
 :::
 
+### Create an SQL Backup
+
+`sql_export` exports the database to an SQL file. It replaces the deprecated `mysql_export` command. You can load the file back with the [restore command](#restore-an-sql-backup).
+
+By default, security-sensitive tables (`sessions` and `authentication_tokens`) are exported with their structure only, not their data. Since version 5.17.0, you can add `--include-authentication-tokens` to export the data of the `authentication_tokens` table too.
+
+:::warning
+With this option, the dump contains credentials that may still be valid. Keep it safe.
+:::
+
+**Options:**
+- `--include-authentication-tokens` - Include the authentication tokens data in the dump
+- `--file` - The file to export the schema and data to
+- `--dir` - The directory to export the schema and data to
+- `--force` - Override the file if it already exists
+- `--clear-previous` - Clear previous backups
+- `-d, --datasource` - Datasource name (default: `default`)
+- `-q, --quiet` - Enable quiet output and non-interactive mode
+- `-v, --verbose` - Enable verbose output
+
 ### Restore an SQL Backup
 
 Loads an SQL backup back into the database, as the counterpart of the `sql_export` used to produce it.
@@ -465,6 +485,8 @@ Loads an SQL backup back into the database, as the counterpart of the `sql_expor
 - `-d, --datasource` - Datasource name (default: `default`)
 
 Pass `--file` explicitly: without it, the command takes the first file in reverse alphabetical order from the directory, which is not necessarily the most recent backup. Note that the export and the import are not symmetric under the hood: `sql_export` calls a database client binary, while this command loads the file through the application's database connection, so it needs no client binary but reads the whole dump into memory.
+
+If the dump was created with `--include-authentication-tokens`, it contains authentication tokens. Keep it safe.
 
 For the full procedure, including the restore-specific precautions and the command for your installation type, see [backup and recovery](/hosting/maintenance/backup/).
 

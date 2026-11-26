@@ -14,7 +14,7 @@
     "slug": "totp",
     "logo": "/img/mfa-providers/google-authenticator.svg"
   },
-    {
+  {
     "name": "Passkeys",
     "slug": "passkeys",
     "logo": "/img/mfa-providers/passkeys.svg"

@@ -13,53 +13,57 @@ import Figure from "/src/components/Figure/Figure";
 </div>
 
 ## View tags
-A user can view the tags applied to a resource from the tag section in the passwords workspace secondary sidebar.
+Select a resource and open the **Tags** section of the secondary sidebar to see the tags on it.
 
-<Figure src="img/help/2022/05/tags-view.png" alt="View tags"
-        caption="fig. View tags"/>
+<Figure src="img/help/2026/10/tags-view.png"
+        alt="The Tags section of the details sidebar, showing a shared and a personal tag on a resource"
+        caption="fig. The Tags section of the secondary sidebar, with one shared tag and one personal tag"/>
 
 ## Edit tags
-**Tag / Untag a resource via the tags editor**
+**Add and remove tags**
 
-Users can tag a resource by clicking on the "Tags editor" in the passwords workspace secondary sidebar.
+Select a resource, then click **Edit tags** in the **Tags** section of the secondary sidebar. The tags turn blue and each gets a cross, which is how you know you are in the editor rather than just looking at them.
 
-Users will see an autocomplete with a list of proposed tags when adding/editing tags to promote tag reuse. This autocomplete is updated for each letter typed starting with the first one. When clicking on an autocomplete list item, the tag is added. It is possible to select autocomplete list items using keyboard keys.
+As you type, passbolt offers tags that already exist, so the same idea does not end up spelled three different ways. The list narrows from the first letter, matches anywhere in a tag rather than only the start, and leaves out tags already on the resource. Click one to add it, or move through the list with the arrow keys and press Enter or Tab.
 
-By default, tags are set to be personal. It is a way for users to organize their passwords (their own and shared ones) following their own personal classification. Any resource can be tagged by users as personal.
+Tags are personal unless you say otherwise. A personal tag is yours alone: nobody else sees it, and you can put one on any resource in your workspace, including resources shared with you.
 
-If using the prefix "#" a tag can be shared to everyone with access to this password. Users must be able to update a resource to be able to create a shared tag on it.
+Start a tag with `#` and it is shared instead, so everyone with access to that resource sees it. Only the **owner** of a resource can add or remove a shared tag on it.
 
 To add several tags in one go, separate them with commas: typing `aws,prod,eu` creates three tags. A comma and the Enter key both commit the tag you are currently typing, so either works. Note that this applies to typing; pasting a comma-separated list does not split it.
 
-<Figure src="img/help/2022/05/tags-add.png"
-        alt="Add tags" caption="fig. Add tags"/>
+<Figure src="img/help/2026/10/tags-add.png"
+        alt="The tags editor with a letter typed and the autocomplete list of matching tags below it"
+        caption="fig. The tags editor. Typing offers matching tags, leaving out the ones already on the resource"/>
 
 **Tag a resource by dragging it on a tag**
 
-A user can tag a resource by dragging a resource from the grid on a tag in the "Filter by tags" section in the primary sidebar.
+You can also drag a resource from the grid onto a tag in the **Tags** section of the primary sidebar. Dropping onto a shared tag only works if you own every resource you dragged.
 
 ## Rename tag
 
-A user can rename a tag by opening the contextual menu of a tag in the "Filter by Tags" section of the primary sidebar.
+Hover a tag in the **Tags** section of the primary sidebar and click the **...** button that appears at the end of the row. Right-clicking the tag opens the same menu. Neither works on a shared tag: a `#` tag has no menu at all.
 
-<Figure src="img/help/2022/05/tags-contextual-menu.png"
-        alt="Tags contextual menu" caption="fig. Tags contextual menu" size={{width: 400}}/>
+<Figure src="img/help/2026/10/tags-contextual-menu.png"
+        alt="The menu on a personal tag, offering Edit tag and Delete Tag"
+        caption="fig. The menu on a personal tag"/>
 
-By clicking on "Edit Tag", a dialog will therefore be shown to the user.
+Choose **Edit tag** and a dialog opens.
 
-<Figure src="img/help/2022/05/tags-rename.png"
-        alt="Rename tags" caption="fig. Rename tags" size={{width: 400}}/>
+<Figure src="img/help/2026/10/tags-rename.png"
+        alt="The Edit tag dialog with the tag name in an editable field"
+        caption="fig. The Edit tag dialog"/>
 
 ## Delete tag
 
-A user can delete a personal tag by opening the contextual menu of a tag in the "Filter by Tags" section of the primary sidebar. To prevent someone from removing a tag by mistake, we request the user to confirm the delete action.
+Open the same menu on a personal tag and choose **Delete Tag**. A confirmation asks you to approve it first, so a tag cannot be lost to a stray click.
 
-<Figure src="img/help/2022/05/tags-delete.png"
-        alt="Delete personal tag confirmation window" caption="fig. Delete personal tag confirmation window"
-        size={{width: 400}}/>
+<Figure src="img/help/2026/10/tags-delete.png"
+        alt="The Delete tag confirmation, naming the tag and warning that deletion is permanent"
+        caption="fig. The delete confirmation, with the tag named in the question"/>
 
-You cannot delete shared tags from contextual menu of the "Filter by Tags" section. On each resource of the shared tag you want to delete, you have to manually remove it from the tags editor.
+Shared tags cannot be deleted this way, because a `#` tag has no menu. To get rid of one, open **Edit tags** on every resource that carries it and remove it there.
 
-<Figure src="img/help/2022/05/shared-tags-delete.png"
-        alt="Delete a shared tag from tags editor" caption="fig. Delete a shared tag from tags editor"
-        size={{width: 400}}/>
+<Figure src="img/help/2026/10/shared-tags-delete.png"
+        alt="The tag editor on a resource carrying one shared tag, with a cross beside it"
+        caption="fig. The cross beside a shared tag is the only way to take it off a resource"/>

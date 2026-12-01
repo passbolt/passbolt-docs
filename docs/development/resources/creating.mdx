@@ -1,233 +1,206 @@
 ---
 title: Creating a resource
 description: How to create a resource using the Passbolt API
-sidebar_position: 1
+sidebar_position: 3
 hide_table_of_contents: false
 ---
 
-:::info[This guide describes the v4 format]
-The payload built below sends `name` and `uri` in clear, which only works for a resource type whose metadata is not encrypted. To create a resource in the v5 format, those fields go into an encrypted `metadata` field instead, as described in [working with v5 encrypted metadata](/development/resources/v5-encrypted-metadata/).
-:::
+This guide walks through creating a v5 resource that holds a password and a secure note, using the Passbolt API. It assumes you have read [encrypted metadata](/development/resources/v5-encrypted-metadata/).
 
-In this guide, we will walk through the creation of a resource which would contain an encrypted password and an encrypted description.
+## Checking the metadata settings
 
-## Choosing a resource type
+Two settings, readable by any authenticated user, decide what you are allowed to create.
 
-In order to create a resource, we need to choose a resource type, which will influence how data will be stored and managed around the resource.
-
-A list of all the different resource types and their expected structure is available at `/resource-types.json`.
-
-For this guide, we will use the `password-and-description` resource type,
-as it is the default for Passbolt and is used for storing a password and a description, both encrypted.
-
-The corresponding description of said resource type is similar to this JSON object:
+`GET /metadata/types/settings.json` says which format the instance uses for resources:
 
 ```json
 {
-  "id": "669f8c64-242a-59fb-92fc-81f660975fd3",
-  "slug": "password-and-description",
-  "name": "Password with description",
-  "description": "A resource with the password and the description encrypted.",
+  "default_resource_types": "v5",
+  "allow_creation_of_v5_resources": true,
+  "allow_creation_of_v4_resources": false,
+  "allow_v5_v4_downgrade": false,
+  "allow_v4_v5_upgrade": false
+}
+```
+
+The response also carries the same settings for folders, tags and comments, left out above. If `allow_creation_of_v5_resources` is `false`, the server refuses a v5 resource with "Resource creation/modification with encrypted metadata not allowed.", and you have to create a v4 one instead, provided `allow_creation_of_v4_resources` is `true`. Otherwise the server answers "Resource creation with cleartext metadata not allowed."
+
+`GET /metadata/keys/settings.json` says which key you may encrypt the metadata with:
+
+```json
+{
+  "allow_usage_of_personal_keys": true,
+  "zero_knowledge_key_share": false
+}
+```
+
+`zero_knowledge_key_share` set to `false` means the server keeps its own copy of the shared metadata key, so that it can give the key to new users. With `true`, only users hold it.
+
+- If `allow_usage_of_personal_keys` is `true`, encrypt the metadata of a personal resource with your own key, and set `metadata_key_type` to `user_key`. This is what the passbolt browser extension does.
+- Otherwise, encrypt it with the shared metadata key, and set `metadata_key_type` to `shared_key`. The server refuses a `user_key` resource in that case, with "The settings selected by your administrator prevent from using that key type."
+
+A resource you plan to share straight away can use the shared metadata key from the start, which saves the conversion described in [sharing a resource](/development/resources/sharing/).
+
+## Choosing a resource type
+
+`GET /resource-types.json` lists the resource types of the instance, with the JSON schema of each. This guide uses `v5-default`, the type for a password with an optional secure note:
+
+```json
+{
+  "id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "slug": "v5-default",
+  "name": "Default resource type",
+  "description": "The new default resource type introduced with v5.",
   "definition": {
     "resource": {
       "type": "object",
-      "required": [
-        "name"
-      ],
+      "required": ["name"],
       "properties": {
-        "name": {
-          "type": "string",
-          "maxLength": 255
+        "name": { "type": "string", "maxLength": 255 },
+        "username": { "anyOf": [{ "type": "string", "maxLength": 255 }, { "type": "null" }] },
+        "uris": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string", "maxLength": 1024 }, { "type": "null" }] },
+          "maxItems": 32
         },
-        "username": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 255
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "uri": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 1024
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
+        "description": { "anyOf": [{ "type": "string", "maxLength": 10000 }, { "type": "null" }] }
       }
     },
     "secret": {
       "type": "object",
-      "required": [
-        "password"
-      ],
+      "required": ["password"],
       "properties": {
-        "password": {
-          "type": "string",
-          "maxLength": 4096
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 10000
-            },
-            {
-              "type": null
-            }
-          ]
-        }
+        "object_type": { "type": "string", "enum": ["PASSBOLT_SECRET_DATA"] },
+        "password": { "type": "string", "maxLength": 4096 },
+        "description": { "anyOf": [{ "type": "string", "maxLength": 50000 }, { "type": "null" }] }
       }
     }
   },
-  "created": "2024-07-08T08:06:25+00:00",
-  "modified": "2024-07-08T08:06:25+00:00"
+  "deleted": null,
+  "created": "2026-04-10T04:43:15+00:00",
+  "modified": "2026-04-10T04:43:15+00:00"
 }
 ```
 
-Under the `definition` key in this JSON object is a description of the allowed and required fields in both the resource and the secret entities.
-Here, we can see that the `name` field is required, and the `username` and `uri` fields are allowed, and nullable, with the expected data format associated.
-The secret is an armored string of an encrypted JSON object with a required `password` field, and a nullable `description` field.
+The `icon` property of the resource schema, and the `custom_fields` property of both schemas, are left out above. The `resource` schema describes the content of the encrypted metadata, and the `secret` schema the content of the encrypted secret. The other types are listed in [encrypted metadata](/development/resources/v5-encrypted-metadata/#what-is-inside-the-secret).
 
-We take note of the resource type ID as it will be used for the next step.
+## Building the metadata
 
-## Building the payload
-
-In order to create a resource using the Passbolt API, we have to first build a payload that represents the said resource, so the server can be able to store it.
-
-As discovered earlier, the `resource_type_id` for a `password-and-description` on our instance is `669f8c64-242a-59fb-92fc-81f660975fd3`.
-Please use your own resource type ID as it changes from an instance to another.
-
-As the `name` field is required, we will set it.
-For the sake of this guide, we will create a password for a [Nextcloud](https://nextcloud.com/) instance, so the `uri` field is set accordingly.
-
-At this point, our basic payload looks like this:
+Build the metadata object for a [Nextcloud](https://nextcloud.com/) account:
 
 ```json
 {
-    "name": "Nextcloud",
-    "resource_type_id": "669f8c64-242a-59fb-92fc-81f660975fd3",
-    "uri": "https://nextcloud.com"
+  "object_type": "PASSBOLT_RESOURCE_METADATA",
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "name": "Nextcloud",
+  "username": "ada",
+  "uris": ["https://nextcloud.com"],
+  "description": null
 }
 ```
 
-We now have to build the secret associated to this resource.
+Sign it with your own key, and encrypt it according to the key type. The browser extension also signs `shared_key` metadata with the metadata private key, but the server does not check signatures. With `user_key`, encrypt it with your own public key. With `shared_key`, encrypt it with the `armored_key` of the shared metadata key returned by `GET /metadata/keys.json?filter[deleted]=0&filter[expired]=0`.
 
-Only the `password` field is required, as seen earlier, but we want to add a description.
+## Building the secret
 
-We now have something like this:
+Build the secret object:
 
 ```json
 {
-    "password": "Correct Horse Battery Staple",
-    "description": "My personal cloud storage"
+  "object_type": "PASSBOLT_SECRET_DATA",
+  "password": "Correct Horse Battery Staple",
+  "description": "My personal cloud storage"
 }
 ```
 
-We then encrypt and sign this data with our own key.
-The resulting armored string, which begins with `-----BEGIN PGP MESSAGE-----`, will be the secret that we will send to the server.
+Encrypt it with your own public key, and sign it with your own key. The `description` here is the secure note, which only users with access can read. The `description` of the metadata is the searchable one.
 
-Our final payload looks like this:
+## Making the request
+
+Send the payload as the body of a `POST` request to `/resources.json`:
 
 ```json
 {
-    "name": "Nextcloud",
-    "resource_type_id": "669f8c64-242a-59fb-92fc-81f660975fd3",
-    "uri": "https://nextcloud.com",
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "metadata": "-----BEGIN PGP MESSAGE-----...",
+  "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+  "metadata_key_type": "user_key",
+  "secrets": [
+    {
+      "data": "-----BEGIN PGP MESSAGE-----..."
+    }
+  ]
+}
+```
+
+`metadata_key_id` is the ID of the key that encrypted the metadata:
+
+- With `user_key`, it is the `id` of your OpenPGP key, the `gpgkey.id` returned by `GET /users/me.json`. You can also send `null`, and the server fills in the ID of your current key.
+- With `shared_key`, it is the `id` of the shared metadata key, and it cannot be `null`.
+
+The server checks that the metadata is encrypted for the key this ID points to, without decrypting it, and refuses the resource otherwise with "The resource metadata provided can not be decrypted."
+
+The API replies with the created resource:
+
+```json
+{
+  "header": {
+    "id": "34d9551f-2ced-43d1-8b0d-a7b4bbadb4aa",
+    "status": "success",
+    "servertime": 1794286572,
+    "action": "ad8bbc35-6435-538e-b1a7-80b87bcedb6a",
+    "message": "The resource has been added successfully.",
+    "url": "/resources.json",
+    "code": 200
+  },
+  "body": {
+    "id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+    "metadata": "-----BEGIN PGP MESSAGE-----...",
+    "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+    "metadata_key_type": "user_key",
+    "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+    "folder_parent_id": null,
+    "personal": true,
+    "deleted": false,
+    "expired": null,
+    "created": "2026-11-10T04:56:12+00:00",
+    "modified": "2026-11-10T04:56:12+00:00",
+    "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+    "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+    "favorite": null,
     "secrets": [
-        {
-            "data": "-----BEGIN PGP MESSAGE-----..."
-        }
-    ]
-}
-```
-
-### Making the request
-
-The previously-built payload is now sent to the Passbolt's API, in the body of a `POST` request.
-
-In this example, we sent the request to `/resources.json?api-version=v2&contain[permission]=1&contain[favorite]=1` so the response will contain all the relevant information needed for displaying the newly-created resource.
-
-The API replies with this:
-
-```json
-{
-    "header": {
-        "id": "b1c3efc3-8995-49b2-a99f-45ac674fa1ae",
-        "status": "success",
-        "servertime": 1726071019,
-        "action": "ad8bbc35-6435-538e-b1a7-80b87bcedb6a",
-        "message": "The resource has been added successfully.",
-        "url": "/resources.json?api-version=v2&contain[permission]=1&contain[favorite]=1",
-        "code": 200
-    },
-    "body": {
-        "personal": true,
-        "id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
-        "name": "Nextcloud",
-        "username": "",
-        "uri": "https://nextcloud.com",
-        "description": null,
-        "deleted": false,
-        "created": "2024-09-11T16:10:18+00:00",
-        "modified": "2024-09-11T16:10:18+00:00",
+      {
+        "id": "2a63d313-2a10-4ad0-8d1b-aa75fa0ffeb4",
+        "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+        "resource_id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+        "secret_revision_id": "318a247e-b343-4df2-9664-9c616618b558",
+        "deleted": null,
         "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
         "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-        "resource_type_id": "a28a04cd-6f53-518a-967c-9963bf9cec51",
-        "expired": null,
-        "folder_parent_id": null,
-        "favorite": null,
-        "modifier": {
-            "id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-            "role_id": "639b50cf-66f9-4b23-8d55-d0609710cd9d",
-            "username": "ada@passbolt.com",
-            "active": true,
-            "deleted": false,
-            "created": "2024-07-03T12:52:06+00:00",
-            "modified": "2024-08-06T14:58:09+00:00",
-            "disabled": null,
-            "last_logged_in": null
-        },
-        "creator": {
-            "id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-            "role_id": "639b50cf-66f9-4b23-8d55-d0609710cd9d",
-            "username": "ada@passbolt.com",
-            "active": true,
-            "deleted": false,
-            "created": "2024-07-03T12:52:06+00:00",
-            "modified": "2024-08-06T14:58:09+00:00",
-            "disabled": null,
-            "last_logged_in": null
-        },
-        "secrets": [
-            {
-                "id": "ab793b77-bd48-4a0f-b68a-9bc191eb0f58",
-                "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-                "resource_id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
-                "data": "-----BEGIN PGP MESSAGE-----...",
-                "created": "2024-09-11T16:10:19+00:00",
-                "modified": "2024-09-11T16:10:19+00:00"
-            }
-        ],
-        "permission": {
-            "id": "738f47c6-2811-4d72-81b0-bd0c3d7c9b12",
-            "aco": "Resource",
-            "aco_foreign_key": "fc11887b-aaa6-4600-a460-e05e99c75bce",
-            "aro": "User",
-            "aro_foreign_key": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-            "type": 15,
-            "created": "2024-09-11T16:10:18+00:00",
-            "modified": "2024-09-11T16:10:18+00:00"
-        }
-    }
+        "data": "-----BEGIN PGP MESSAGE-----...",
+        "created": "2026-11-10T04:56:12+00:00",
+        "modified": "2026-11-10T04:56:12+00:00"
+      }
+    ],
+    "permission": {
+      "id": "fd200d66-c777-4d06-9b24-5f4d8ae60022",
+      "aco": "Resource",
+      "aco_foreign_key": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+      "aro": "User",
+      "aro_foreign_key": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+      "type": 15,
+      "created": "2026-11-10T04:56:12+00:00",
+      "modified": "2026-11-10T04:56:12+00:00"
+    },
+    "tags": []
+  }
 }
 ```
 
-The `success` status in the header tells us that the creation was successful, congratulations! 🎉
+The `creator` and `modifier` objects of the response are left out above. You are the owner of the new resource, with a permission of type `15`.
+
+The server does not decrypt what you send, so it does not check that the metadata and the secret match the schema of the resource type. Check them yourself before sending: a resource whose payloads do not match its type is accepted anyway. If the metadata does not match, the passbolt clients drop the resource from the list. If the secret does not match, the resource is listed, but its secret cannot be opened.
+
+:::note[v4 resources]
+A v4 resource type, such as `password-and-description`, has no `metadata`, `metadata_key_id` or `metadata_key_type`. Its `name`, `username`, `uri` and `description` are sent in clear at the top level of the payload, and only the secret is encrypted.
+:::

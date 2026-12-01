@@ -591,8 +591,8 @@ Disable metadata settings edition.
 **Default:** `false` | **Environment:** all
 
 **`PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER`** *(boolean, optional)*
-Enable Duo MFA verify subscriber.
-**Default:** `false` | **Environment:** all
+**DEPRECATED** since 5.18.0: require each user's Duo username to match their passbolt username (email address). Only used as a fallback when the Duo settings have not been saved from the interface since 5.18.0. Use the **Verify Duo username (recommended)** toggle instead, see [Verify the Duo username](/admin/authentication/mfa/duo/#verify-the-duo-username).
+**Default:** `false` | **Environment:** all | **Status:** deprecated
 
 ## Session Configuration
 
@@ -1117,11 +1117,11 @@ Send email when account recovery policy is updated.
 ### Admin Email Controls
 
 **`PASSBOLT_EMAIL_SEND_ADMIN_USER_DISABLE_ADMIN`** *(boolean, optional)*
-Send email to admin when user is disabled.
+Send email to an administrator when their own account is suspended.
 **Default:** `true` | **Environment:** all
 
 **`PASSBOLT_EMAIL_SEND_ADMIN_USER_DISABLE_USER`** *(boolean, optional)*
-Send email to user when they are disabled.
+Send email to all administrators when a user is suspended.
 **Default:** `true` | **Environment:** all
 
 **`PASSBOLT_EMAIL_SEND_ADMIN_USER_SETUP_COMPLETED`** *(boolean, optional)*

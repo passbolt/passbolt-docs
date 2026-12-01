@@ -17,7 +17,7 @@ To get started with the passbolt REST API (hereafter referred to as "The API") y
 
 ## Endpoints
 
-Endpoints are documented following the OpenAPI Specification, as seen in the [API guide](../../api).
+Endpoints are documented following the OpenAPI Specification, as seen in the [API Reference](/api/).
 
 ## Response format
 
@@ -32,31 +32,31 @@ For example, requesting a single resource by id will result in something like:
   "header": {
     "id": "7ff2828c-1092-4897-8e0a-1dc64ada889f",
     "status": "success",
-    "servertime": 1721207029,
-    "action": "4d0c0996-ce30-4bce-9918-9062ab35c542",
+    "servertime": 1794286575,
+    "action": "83bb8bd8-2006-5546-a3bb-9319ae6e8f9d",
     "message": "The operation was successful.",
-    "url": "/resources/ae60d89c-f13b-4fb1-b2dc-c8dc806cac88.json",
+    "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
     "code": 200
   },
-    "body": {
-      "id": "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88",
-      "name": "Hello World",
-      "username": "ada@passbolt.com",
-      "uri": "https://example.com",
-      "description": null,
-      "deleted": false,
-      "created": "2024-07-08T08:06:25+00:00",
-      "modified": "2024-07-08T08:06:25+00:00",
-      "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-      "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-      "resource_type_id": "a28a04cd-6f53-518a-967c-9963bf9cec51",
-      "expired": null,
-      "folder_parent_id": null,
-      "personal": true
-    }
+  "body": {
+    "id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+    "metadata": "-----BEGIN PGP MESSAGE-----...",
+    "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+    "metadata_key_type": "user_key",
+    "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+    "folder_parent_id": null,
+    "personal": true,
+    "deleted": false,
+    "expired": null,
+    "created": "2026-11-10T04:56:12+00:00",
+    "modified": "2026-11-10T04:56:12+00:00",
+    "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+    "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+  }
 }
 ```
 
+The name, username and URIs of the resource are inside the encrypted `metadata` field, see [encrypted metadata](/development/resources/v5-encrypted-metadata/).
 
 ### Error responses
 
@@ -65,30 +65,27 @@ An unsuccessful operation will result in an error response. The error response w
 ```json
 {
   "header": {
-    "id": "965c9f17-18ae-48fd-a36e-e42f04a30442",
+    "id": "5ee3a47f-08fd-44d3-956a-30afecaf1531",
     "status": "error",
-    "servertime": 1554907648,
-    "action": "ad8bbc35-6435-538e-b1a7-80b87bcedb6a",
+    "servertime": 1794286573,
+    "action": "f5928fca-ddb3-5a40-b022-9a8bec18fd1c",
     "message": "Could not validate resource data.",
-    "url": "/resources.json",
+    "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
     "code": 400
   },
   "body": {
-    "name": {
-      "_required": "A name is required."
-    },
-    "secrets": {
-      "_required": "A secret is required."
+    "resource_type_id": {
+      "v5_to_v4_downgrade_allowed": "The settings selected by your administrator prevent from downgrading resource type."
     }
   }
 }
 ```
 
-As you can see, for validation errors, the response body contains two keys, `name` and `secrets` as they failed some validation rules. Furthermore, they also have their own JSON object with a key `_required` that represents the validation rule that failed and a value with the actual error message, here `A name is required`.
+For validation errors, the response body is keyed by the field that failed, here `resource_type_id`. Under it, each key names the validation rule that failed, here `v5_to_v4_downgrade_allowed`, and its value is the error message. This example comes from [updating a resource](/development/resources/updating_deleting/) with an incomplete body.
 
 ## Encryption and decryption
 
-Security and privacy are the biggest concerns for a password manager and passbolt is no exception. Passbolt's solution uses end-to-end encryption and the encryption and decryption is always done on the client. The server is mainly used to take care of relational data integrity and storage.
+Security and privacy are the biggest concerns for a password manager and passbolt is no exception. Passbolt's solution uses end-to-end encryption: secrets are always encrypted and decrypted on the client. The server is mainly used to take care of relational data integrity and storage.
 
 Passbolt uses [public key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography) and [OpenPGP](https://www.openpgp.org/about/) specifically. This guide will assume you are familiar with these concepts.
 
@@ -97,23 +94,26 @@ Passbolt uses [public key cryptography](https://en.wikipedia.org/wiki/Public-key
 
 ### Which OpenPGP implementation should I use?
 
-There are several ways you can use OpenPGP. The most popular option is to use GnuPG (directly or via GPGME) or another implementation in your favorite language.
+There are several ways you can use OpenPGP. The most popular option is to use GnuPG (directly or via GPGME) or another implementation in your favourite language.
 
 There are various language libraries available such as:
 
-- [OpenPGP.js](https://openpgpjs.org/): JavaScript alone (used by passbolt extension / cli)
+- [OpenPGP.js](https://openpgpjs.org/): JavaScript alone (used by the passbolt browser extension)
 - [PHP GnuPG](https://www.php.net/manual/en/book.gnupg.php): PHP with GnuPG (used by passbolt server)
 - [OpenPGP.php](https://github.com/singpolyma/openpgp-php): PHP alone (used by passbolt server).
 - [gpgme.js](https://github.com/mailvelope/gpgmejs): JavaScript for GPGME
 - [GPGME Python](http://files.au.adversary.org/crypto/gpgme-python-howto.html): Python with GnuPG.
 - [PGPy](https://github.com/SecurityInnovation/PGPy/): Python alone.
+- [python-gnupg](https://github.com/vsajip/python-gnupg): Python with GnuPG (used by the passbolt Ansible lookup plugin).
+- [GopenPGP](https://github.com/ProtonMail/gopenpgp): Go alone (used by go-passbolt and the passbolt Go CLI).
 
 You can find additional libraries on openpgp.org.
-Working with OpenPGP Keys
+
+## Working with OpenPGP keys
 
 At the time of installation the passbolt server administrator generates an OpenPGP key pair and stores it in the server keyring. Similarly, clients (such as the passbolt browser extension) generate a pair of keys during the setup. At the end of the setup the client stores its secret key locally and send the public key to the server.
 
-When authenticated, it is possible for a user to gather other user's public keys, in order to share passwords with them. Prior to sending sensitive data, secrets must be encrypted using the recipient's public key (e.g. another user, for example) and signed using the sender's public key.
+When authenticated, it is possible for a user to gather other user's public keys, in order to share passwords with them. Prior to sending sensitive data, secrets must be encrypted using the recipient's public key (e.g. another user, for example) and signed using the sender's private key.
 
 This serves two purposes:
 
@@ -146,26 +146,35 @@ Groups are a logical collection of users.
 They can be used for example to represents departments or projects in an organisation.
 They are especially useful when you want to share `Resources` with multiple users at once.
 
+### Metadata key
+
+The key that encrypts the metadata of a v5 resource. It is either a user key or the shared key, as recorded in the `metadata_key_type` field of the resource.
+
 ### Resource
 
-A resource entity is an object that holds metadata for its encrypted data, and contains items such as the searchable password name,
-the associated username, the URL where the password is used, in addition to other fields.
+A resource entity is an object that holds the metadata of a password, such as its name, the associated username and the URIs where it is used, along with references to its encrypted secrets.
 
-The definition of what is included in the resource and what is included in the secret is described using resource types which take the form of JSON schemas.
+In the v5 format, that metadata is encrypted in a single `metadata` field. In the v4 format, it is stored in clear.
+
+The definition of what is included in the metadata and what is included in the secret is described using resource types which take the form of JSON schemas.
 
 ### Resource type
 
-In passbolt, passwords are split into two different entities: Resources (the metadata in clear) and Secrets (the encrypted data).
-The resource types define what is included in the resource and what is included in the secret.
+In passbolt, passwords are split into two different entities: Resources (the metadata) and Secrets (the password and other confidential data).
+The resource types define what is included in the metadata and what is included in the secret.
 This definition, that is part of the resource type, takes the form of JSON schemas.
 
-Since passbolt is end-to-end encrypted the server cannot validate the content of the secrets.
+Since passbolt is end-to-end encrypted the server cannot validate the content of the secrets, and it does not validate the content of encrypted metadata.
 Therefore, it is the responsibility of the clients to check if the secret is deserializable according to the resource type schema associated with the resource and to choose how to handle that case.
 
 ### Secret
 
 The `Secret` entity is the actual password and optionally other secret information such as the encrypted description.
 Secrets can be accessed via its associated Resource object or individually. In either case, the access will be logged in the system.
+
+### Shared key
+
+The shared metadata key of the organisation, an OpenPGP key pair whose private part is encrypted for each user. Unless the administrator enabled zero-knowledge mode, the server keeps a copy too. Any holder of the key can decrypt metadata encrypted with it, which is what lets several users read a shared resource. A resource has to use it before it can be shared, see [sharing a resource](/development/resources/sharing/).
 
 ### User
 
@@ -178,3 +187,7 @@ A user can update themselves, and change their first name and last name but not 
 An administrator can update their role. No one can update their username, as it is the e-mail associated to the user's GPG key-pair.
 
 If a user needs to change their username, they will need to create a new user with the said e-mail.
+
+### User key
+
+A user's own OpenPGP key, when it is used to encrypt the metadata of a personal resource. Only that user can decrypt the metadata.

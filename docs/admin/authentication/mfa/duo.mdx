@@ -83,15 +83,38 @@ Duo can be set up through either the administration interface or environment var
 
 ### Enable Duo access via the interface
 
-To enable Duo via the interface, navigate to the multi-factor authentication administration page: *Administration > Multi Factor Authentication*.
+To enable Duo via the interface, navigate to the multi-factor authentication administration page: *Organisation Settings > Multi Factor Authentication*.
 
 Subsequently, enable the "Duo" provider by moving the adjacent toggle to the on position and inputs the information provided by Duo at the previous step. Ensure you save these modifications to activate the provider.
 
 <Figure
-src="/img/help/2025/04/AD_mfa_org_settings_duo.png"
-alt="Enable Duo in administration settings"
-caption="fig. Enable Duo in administration settings"
+src="/img/help/2026/11/mfa-duo-org-settings-verify-username.png"
+alt="Duo section of the Multi Factor Authentication organisation settings, with the Verify Duo username toggle at the bottom"
+caption="fig. Enable Duo in organisation settings"
 />
+
+### Verify the Duo username
+
+Since version 5.18.0, administrators can require from the interface that the Duo username of each user matches their passbolt username, which is their email address. Use the **Verify Duo username (recommended)** toggle at the bottom of the **Duo** section. The interface describes it as "Requires each user's Duo username to match their Passbolt username."
+
+When the verification is on, passbolt compares the Duo username returned by Duo with the passbolt username of the user. Upper and lower case are ignored. If the two are different, passbolt refuses the Duo authentication.
+
+The default value of the toggle depends on the state of Duo:
+
+- When an administrator turns on Duo, the toggle is on. This also applies when Duo is turned on again after it was turned off.
+- When Duo was already on before version 5.18.0, the verification stays off until an administrator turns on the toggle and saves. The exception is a server where `PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER` was set to `true`: there, the toggle shows on.
+
+:::warning
+Before you turn on the verification, check that the Duo username of each user is their passbolt email address.
+
+- When a user's Duo username is different, passbolt refuses their next Duo verification. Since passbolt never remembers a Duo verification, a user who only has Duo is blocked at their next sign-in after you save. A user who also has TOTP, YubiKey or passkey can still sign in with that provider, and if they selected **Remember this device for a month** with it, passbolt does not ask them for MFA in that browser for up to 30 days.
+- The interface shows a warning before you save only when Duo was already on. When you turn on Duo again after it was off, the verification is on by default and no warning is shown.
+- To unblock a user, correct their Duo username in Duo so that it is their passbolt email address.
+:::
+
+The verification applies when a user sets up Duo and each time they verify with Duo, as described in the [Duo user guide](/user/advanced-features/mfa/duo/#when-your-duo-username-doesnt-match).
+
+While the verification is off, the [Duo subscriber verification health check](/admin/passbolt-api-status/#duo-subscriber-verification) shows a warning.
 
 ### Enable Duo access via environment variables
 
@@ -102,6 +125,12 @@ If you are [using docker](/hosting/install/ce/docker/), you can set these enviro
 | PASSBOLT_PLUGINS_MFA_DUO_CLIENT_ID | Client ID | string |
 | PASSBOLT_PLUGINS_MFA_DUO_CLIENT_SECRET | Client Secret | string |
 | PASSBOLT_PLUGINS_MFA_DUO_API_HOSTNAME | API Hostname | string |
+
+:::info
+When Duo is configured only with environment variables, no value of the **Verify Duo username (recommended)** toggle is stored. The verification then follows the deprecated `PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER` environment variable, which defaults to `false`, and the [Duo subscriber verification health check](/admin/passbolt-api-status/#duo-subscriber-verification) shows a warning while it is `false`.
+
+To use the toggle, save the Duo settings once from the interface, as described in [Enable Duo access via the interface](#enable-duo-access-via-the-interface). From then on, the interface settings apply and the Duo environment variables are ignored, since the [interface takes precedence over environment variables](#enable-duo-access).
+:::
 
 ## Setup Duo as a user
 

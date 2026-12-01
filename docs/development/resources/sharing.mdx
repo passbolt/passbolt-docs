@@ -1,20 +1,24 @@
 ---
 title: Sharing a resource
 description: How to share a resource using the Passbolt API
-sidebar_position: 1
+sidebar_position: 5
 hide_table_of_contents: false
 ---
 
-In this guide, we will walk through how to share a resource to another user.
+This guide walks through sharing a v5 resource with another user and with a group, using the Passbolt API. It assumes you have read [encrypted metadata](/development/resources/v5-encrypted-metadata/) and [updating a resource](/development/resources/updating_deleting/).
 
-For this, we will use a resource with an ID of `fc11887b-aaa6-4600-a460-e05e99c75bce`.
+The resource being shared has the ID `fc11887b-aaa6-4600-a460-e05e99c75bce`.
+
+Sharing takes four steps:
+
+1. Find the users and groups to share with.
+2. If the metadata is encrypted with your own key, re-encrypt it with the shared metadata key.
+3. Simulate the change, to learn which users gain access.
+4. Share, with a copy of the secret for each of those users.
 
 ## Finding users and groups
 
-In order to share something, we first need to know who to share it with.
-
-For that, we can query the `/share/search-aros.json` endpoint, which returns both groups and users.
-We also want to get the users' public keys in the response, as we need it for sharing the secret, so we set `contain[gpgkey]` to `1`.
+Query `/share/search-aros.json`, which returns both users and groups. Set `contain[gpgkey]` to `1` to get each user's public key, which you need to encrypt the secret for them:
 
 ```json
 {
@@ -37,11 +41,28 @@ We also want to get the users' public keys in the response, as we need it for sh
       "created": "2024-08-08T12:08:58+00:00",
       "modified": "2024-08-08T12:14:38+00:00",
       "disabled": null,
-      "profile": {},
+      "profile": {
+        "id": "3d1a6a4e-5c1e-4b0f-9b8e-2f0c6e1d7a52",
+        "user_id": "c48863da-32d3-48cd-9d47-de2891386423",
+        "first_name": "Betty",
+        "last_name": "Holberton",
+        "created": "2024-08-08T12:08:58+00:00",
+        "modified": "2024-08-08T12:14:38+00:00",
+        "avatar": {
+          "id": "b7e2c9f0-1a4d-4e3b-8c6f-5d2a9e0b4c17",
+          "profile_id": "3d1a6a4e-5c1e-4b0f-9b8e-2f0c6e1d7a52",
+          "created": "2024-08-08T12:14:38+00:00",
+          "modified": "2024-08-08T12:14:38+00:00",
+          "url": {
+            "medium": "https://passbolt.local/avatars/view/b7e2c9f0-1a4d-4e3b-8c6f-5d2a9e0b4c17/medium.jpg",
+            "small": "https://passbolt.local/avatars/view/b7e2c9f0-1a4d-4e3b-8c6f-5d2a9e0b4c17/small.jpg"
+          }
+        }
+      },
       "gpgkey": {
         "id": "6f0f6eb6-ed74-4cb0-8872-3e96ee17b6f9",
         "user_id": "c48863da-32d3-48cd-9d47-de2891386423",
-        "armored_key": "-----BEGIN PGP PUBLIC KEY BLOCK-----",
+        "armored_key": "-----BEGIN PGP PUBLIC KEY BLOCK-----...",
         "bits": 3072,
         "uid": "Betty <betty@passbolt.com>",
         "key_id": "08EF12596BC6B07B",
@@ -56,74 +77,83 @@ We also want to get the users' public keys in the response, as we need it for sh
       "last_logged_in": null
     },
     {
-      "id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-      "role_id": "639b50cf-66f9-4b23-8d55-d0609710cd9d",
-      "username": "ada@passbolt.com",
-      "active": true,
+      "user_count": 2,
+      "id": "4ff007f6-80ad-4c66-b5bd-a7d6a5c7a4ec",
+      "name": "Engineering",
       "deleted": false,
-      "created": "2024-07-03T12:52:06+00:00",
-      "modified": "2024-08-06T14:58:09+00:00",
-      "disabled": null,
-      "profile": {},
-      "gpgkey": {
-        "id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
-        "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-        "armored_key": "-----BEGIN PGP PUBLIC KEY BLOCK-----",
-        "bits": 3072,
-        "uid": "Ada <ada@passbolt.com>",
-        "key_id": "D277E7A2E45418A0",
-        "fingerprint": "850C6BDE59E9F126BFB4683BD277E7A2E45418A0",
-        "type": "RSA",
-        "expires": null,
-        "key_created": "2024-07-03T12:53:13+00:00",
-        "deleted": false,
-        "created": "2024-07-03T12:53:52+00:00",
-        "modified": "2024-07-03T12:53:52+00:00"
-      },
-      "last_logged_in": null
+      "created": "2024-08-08T12:20:11+00:00",
+      "modified": "2024-08-08T12:20:11+00:00",
+      "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+      "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
     }
   ]
 }
 ```
 
-This endpoint gives us the ID and public key for the person we want to share this resource with: Betty.
+Users and groups come back in the same list. A group has a `user_count` and a `name` instead of a `username`.
 
-## Simulating the sharing operation
+Betty's user ID is `c48863da-32d3-48cd-9d47-de2891386423`. The search returns at most 25 users and 25 groups, and only active users.
 
-Before sharing the resource for real, we first want to check that the operation is feasible and sound.
+## Moving the metadata to the shared key
 
-With the precedent request, we know that Betty's user ID is `c48863da-32d3-48cd-9d47-de2891386423`.
+A v5 resource whose `metadata_key_type` is `user_key` has its metadata encrypted with your own key, which nobody else can decrypt. The API refuses to share it, on the simulation as well as on the share itself:
 
-The payload we want to send for the simulation is the following:
+```json
+{
+  "header": {
+    "id": "07de209b-8742-47fb-b811-0c9dc86abf40",
+    "status": "error",
+    "servertime": 1794286574,
+    "action": "f3b4bd12-9d43-5749-a5fe-425c4cfe3ccb",
+    "message": "Resource metadata key type is invalid.",
+    "url": "/share/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
+    "code": 400
+  },
+  "body": ""
+}
+```
+
+Before sharing such a resource, [update it](/development/resources/updating_deleting/) so that its metadata is encrypted with the shared metadata key:
+
+1. Get the shared metadata key with `GET /metadata/keys.json?filter[deleted]=0&filter[expired]=0`. Without the filters, the list also holds deleted and expired keys, which the server refuses.
+2. Decrypt the metadata with your own key, then encrypt it with the `armored_key` of the shared metadata key, and sign it with your own key.
+3. Send the result in a `PUT` to `/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json`, with `metadata_key_type` set to `shared_key` and `metadata_key_id` set to the `id` of the shared metadata key:
+
+```json
+{
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "metadata": "-----BEGIN PGP MESSAGE-----...",
+  "metadata_key_id": "5e1a7c3b-2f4d-4e8a-9b6c-0d3f2a1e4b57",
+  "metadata_key_type": "shared_key"
+}
+```
+
+The secrets do not change, so leave them out. A resource that already has `metadata_key_type` set to `shared_key` skips this step. The passbolt browser extension makes the same update when you share a personal resource from the web application.
+
+## Simulating the share
+
+Build the list of permission changes. For a new permission, the API reads three fields: `aro`, either `User` or `Group`, `aro_foreign_key`, the ID of that user or group, and `type`, the permission level: `1` for read, `7` for update and `15` for owner.
 
 ```json
 {
   "permissions": [
     {
-      "is_new": true,
       "aro": "User",
       "aro_foreign_key": "c48863da-32d3-48cd-9d47-de2891386423",
-      "type": 7
+      "type": 1
     }
   ]
 }
 ```
 
-As you can see, we are requesting an permission creation (`"is_new": true`),
-for a `User` with an ID of `c48863da-32d3-48cd-9d47-de2891386423`,
-and a permission level of `7` (corresponding to "update").
-
-This is now to be sent as the body of a `POST` request to the `/share/simulate/{foreignModel}/{foreignId}.json` endpoint.
-Here, the `foreignModel` is a `resource` with a `foreignId` of `fc11887b-aaa6-4600-a460-e05e99c75bce`, so the final URL is `/share/simulate/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json`.
-
-The response will look something like this:
+Send it as the body of a `POST` request to `/share/simulate/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json`. The response lists the users who gain and lose access:
 
 ```json
 {
   "header": {
-    "id": "ec8de673-1f04-4d8e-a25d-4083a1afb0aa",
+    "id": "0e9f37bf-b5e5-4625-a0b8-636ab6a9b88b",
     "status": "success",
-    "servertime": 1726150498,
+    "servertime": 1794286574,
     "action": "7df37cb5-cfb9-57c2-a7a5-b65c9f573de0",
     "message": "The operation was successful.",
     "url": "/share/simulate/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
@@ -144,53 +174,108 @@ The response will look something like this:
 }
 ```
 
-The simulation is a `success`, tells us that we are about to remove no permission, and that this operation will add an access for Betty, which is exactly what we want to do!
+Each user listed under `added` needs a copy of the secret in the next step.
 
-## Sharing the resource
+## Sharing with a user
 
-Now that we know that the share operation will likely succeed, we can do it for real.
-
-We can reuse the previous payload as a base, but as we are adding a permission,
-we need to add the corresponding secret, or else Betty couldn't read the said resource.
-
-The `secrets` part of the payload has the same structure as the one for the [update](../updating_deleting) operation, leading to a final payload that looks like this:
+Decrypt the secret with your own key, then encrypt it with Betty's public key and sign it with your own. Add it to the payload of the simulation:
 
 ```json
 {
   "permissions": [
     {
-      "is_new": true,
       "aro": "User",
       "aro_foreign_key": "c48863da-32d3-48cd-9d47-de2891386423",
-      "type": 7
+      "type": 1
     }
   ],
   "secrets": [
     {
       "user_id": "c48863da-32d3-48cd-9d47-de2891386423",
-      "data": "-----BEGIN PGP MESSAGE-----"
+      "data": "-----BEGIN PGP MESSAGE-----..."
     }
   ]
 }
 ```
 
-This final payload is to be sent as the body of a `PUT` request to `/share/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json`.
-
-The API replies with the following body:
+Send it as the body of a `PUT` request to `/share/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json`. The API replies with:
 
 ```json
 {
-    "header": {
-        "id": "b7dd5022-a69a-448c-a1b5-38ad7d9bf364",
-        "status": "success",
-        "servertime": 1726152104,
-        "action": "f3b4bd12-9d43-5749-a5fe-425c4cfe3ccb",
-        "message": "The operation was successful.",
-        "url": "/share/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
-        "code": 200
-    },
-    "body": null
+  "header": {
+    "id": "79400f14-a740-435f-9582-00a3b2716f4f",
+    "status": "success",
+    "servertime": 1794286575,
+    "action": "f3b4bd12-9d43-5749-a5fe-425c4cfe3ccb",
+    "message": "The operation was successful.",
+    "url": "/share/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
+    "code": 200
+  },
+  "body": null
 }
 ```
 
-This is a success, congratulations for sharing your first resource! 🎉
+## Sharing with a group
+
+The permission names the group, but the secrets go to its members, one per member who does not already have access:
+
+```json
+{
+  "permissions": [
+    {
+      "aro": "Group",
+      "aro_foreign_key": "4ff007f6-80ad-4c66-b5bd-a7d6a5c7a4ec",
+      "type": 7
+    }
+  ]
+}
+```
+
+Simulate it first. The `added` list of the response holds the member user IDs, not the group:
+
+```json
+{
+  "body": {
+    "changes": {
+      "added": [
+        {
+          "User": {
+            "id": "e7c5a9a1-6f2d-4b63-9c4e-0f6f0c1e5d27"
+          }
+        }
+      ],
+      "removed": []
+    }
+  }
+}
+```
+
+For each user in `added`, get their public key with `GET /users/<id>.json`, encrypt the secret with it, and send the share:
+
+```json
+{
+  "permissions": [
+    {
+      "aro": "Group",
+      "aro_foreign_key": "4ff007f6-80ad-4c66-b5bd-a7d6a5c7a4ec",
+      "type": 7
+    }
+  ],
+  "secrets": [
+    {
+      "user_id": "e7c5a9a1-6f2d-4b63-9c4e-0f6f0c1e5d27",
+      "data": "-----BEGIN PGP MESSAGE-----..."
+    }
+  ]
+}
+```
+
+If a secret is missing for one of them, the share is refused with "Could not validate resource data." and the message "The secrets of all the users having access to the resource are required." under `secrets`.
+
+## Changing or removing a permission
+
+To change an existing permission, send its `id` with the new `type`. To remove one, send its `id` with `"delete": true`. Get the IDs by requesting the resource with `contain[permissions]=1`.
+
+:::note[v4 resources]
+A resource of a v4 type has no metadata key, so skip the step that moves the metadata to the shared key. The rest of the flow is the same.
+:::

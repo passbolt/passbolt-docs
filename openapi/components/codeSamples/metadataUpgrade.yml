@@ -172,7 +172,7 @@ upgradeMetadataFolders:
 
 upgradeMetadataResources:
   - lang: cURL
-    source : |
+    source: |
       curl --request POST \
       --url {{API_BASE_URL}}/metadata/upgrade/resources.json \
       --header 'authorization: Bearer {{JWT_TOKEN}}' \
@@ -249,7 +249,7 @@ upgradeMetadataResources:
 
 upgradeMetadataTags:
   - lang: cURL
-    source : |
+    source: |
       curl --request POST \
         --url {{API_BASE_URL}}/metadata/upgrade/tags.json \
         --header 'authorization: Bearer {{JWT_TOKEN}}' \

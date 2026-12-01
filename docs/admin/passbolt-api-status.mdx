@@ -16,27 +16,30 @@ import DockerEnvTips from '/docs/admin/_includes/docker_source_env.mdx';
 import PassboltInstall from '/docs/admin/_includes/passbolt_install.mdx';
 
 <div style={{display: "flex", gap: "1rem"}}>
-  <Chips link="https://www.passbolt.com/ce/" isUnderMainTitle={true}>Ce</Chips>
+  <Chips link="https://www.passbolt.com/ce/" isUnderMainTitle={true}>CE</Chips>
   <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
 </div>
 
- Since Passbolt v4.6, it is now possible for both Passbolt PRO and Passbolt CE to run the [healthCheck](/hosting/maintenance/diagnostics/collect-info/#healthcheck) from the user interface in *Administration > Passbolt API Status*.
+ Since Passbolt v4.6, it is now possible for both Passbolt PRO and Passbolt CE to run the [healthCheck](/hosting/maintenance/diagnostics/collect-info/#healthcheck) from the user interface in *Organisation Settings > Passbolt API Status*.
 
 <Figure
   src={
-    '/img/help/2025/04/healthcheck.png'
+    '/img/help/2026/11/healthcheck.png'
   }
   caption="fig. Passbolt API Status"
   alt="Passbolt API Status"
 />
+:::note
+Since version 5.18.0, you can collapse and expand each section of the report, as well as the help text of each check, to make long reports easier to read.
+:::
 
 ## Colour-coded legend
 
 You will see on the right side that we've introduced a colour-coded legend.
-- Green: OK ✅
-- Orange: OK after ensuring it is 🔍
-- Red: Something is not OK. 🚨
-- Blue: This is just for information. ✏️
+- Green: Everything is running as expected.✅
+- Orange: Something inside your configuration is not what we recommend, but you can skip it if it has been done on purpose.🔍
+- Red: There is an error with the current configuration, you might want to resolve it.🚨
+- Blue: This is just an information shared, no action is required.✏️
 
 ## What could trigger an error?
 
@@ -100,13 +103,13 @@ Mbstring is designed for safe and efficient handling of multibyte strings, allow
 The server requires accurate system time for cryptographic operations and security measures. If the system clock is not synchronised, it may lead to authentication errors, expiration issues, and other unexpected behaviour.
 
 If the check fails, it means that NTP could be inactive, and your system clock may not be synchronised. You can take a look at our [dedicated documentation](/hosting/ntp/) for that.
-### Config Files
+### Config files
 :::tip[PRO TIP]
 If you are on Docker or Helm, you should not manually iterate on the configuration files. Restarting the container or the pod should resolve the file conflicts except if they have been mounted.
 :::
 This section is there to ensure that both application and passbolt configuration file are present.
 
-#### Application Configuration File
+#### Application Config file
 
 This file is critical for the application, if it is missing, you should do a copy of the default file.
 <CodeBlock>
@@ -154,7 +157,7 @@ Helps to confirm that the fullBaseUrl is defined, if it is not defined yet, you 
   alt="Update the fullBaseUrl in the passbolt configuration file"
 />
 
-#### Full Base URL validation
+#### App.fullBaseUrl validation
 It checks that the fullBaseUrl is correct and match the expectation, if there is any error with the validation here is the two things you might want to do:
 - Edit `App.fullBaseUrl` in */etc/passbolt/passbolt.php*, or the `APP_FULL_BASE_URL` environment variable if you are on Docker or Helm
 - Select a valid domain name as defined by section 2.3.1 of [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt)
@@ -169,7 +172,7 @@ If the server is not able to ping the domain, this might the cause of the issues
   {`127.0.0.1      YOUR_DOMAIN`}
 </CodeBlock>
 
-### TLS Certificate
+### SSL Certificate
 These checks verify that the TLS certificate is valid and correctly configured to secure communications.
 
 #### Peer certificate
@@ -253,7 +256,7 @@ Since version 5.9.0, this warning-level check reports when the database engine r
 ### GPG Configuration
 These checks helps to confirm the correct setup and functionality of GPG keys used for encrypting and signing messages. This is critical for Passbolt to work properly.
 
-#### GPG Module
+#### PHP GPG Module
 It ensure that the GPG module for PHP is installed and loaded, if it is not the case and you are seeing an error there is two things to be considered.
 - Install [php-gnupg](https://php.net/manual/en/gnupg.installation.php)
 - Make sure to add `extension=gnupg` in the */path/to/php.ini* configuration files for both php-cli and php.
@@ -423,7 +426,7 @@ It checks that no database migration is pending. On failure, it reports "The dat
 
 If the pending migrations come from a partially applied update, follow the [update guide](/hosting/update/).
 
-#### Force TLS (SSL)
+#### Force SSL
 We recommend using TLS (SSL) with passbolt, this checks verify if passbolt has been configured to force TLS (SSL). If you have this error, you will need to set `passbolt.ssl.force` to true in */etc/passbolt/passbolt.php*, or the `PASSBOLT_SSL_FORCE` environment variable to true if you are on Docker or Helm.
 
 <Figure
@@ -506,9 +509,9 @@ It will ensure that the compiled version of the application is served, you shoul
 #### Email notifications
 It checks if some email notifications are disabled by the administrator, this just there as a warning. **This is usually a good practice to monitor the email notifications**.
 
-### SMTP Settings
+### SMTP settings
 These SMTP settings checks ensure that the configuration is working for sending emails are correctly configured and operational.
-#### SMTP Settings Plugin
+#### SMTP Settings plugin
 Ensure that the SMTP plugin is enabled. It is enabled by default in order to configure the SMTP settings through the user interface in *Administration > Email server*.
 
 #### SMTP Settings Configuration
@@ -519,6 +522,25 @@ Display which SMTP settings source are used, e.g. through the configuration file
 
 #### SMTP Settings endpoints
 It helps to verify that the SMTP plugins endpoints are enabled, this is needed in order to configure the SMTP settings through the user interface, **this is enabled by default**.
+
+### Multi-factor authentication
+These checks verify the settings of the multi-factor authentication (MFA) providers.
+
+#### Duo subscriber verification
+Since version 5.18.0, this warning-level check verifies that the Duo subscriber verification is enabled when Duo is used.
+
+- If Duo is enabled and the subscriber verification is disabled, the check shows a warning: "Duo is enabled but the Duo subscriber verification is disabled."
+- If Duo is not enabled, the check passes with the message "Duo is not enabled, the Duo subscriber verification does not apply."
+
+To enable the subscriber verification, go to *Organisation Settings > Multi Factor Authentication* and enable **Verify Duo username (recommended)** in the **Duo** section.
+
+:::warning
+Before enabling it, make sure each user's Duo username matches their passbolt username (email address). Otherwise users may be locked out.
+:::
+
+:::note
+The `PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER` environment variable (default: `false`) is deprecated since version 5.18.0. It is only used as a fallback when the setting is not stored in the database, that is, when the Duo settings have not been saved from the **Organisation Settings** page since version 5.18.0.
+:::
 
 ### Directory Sync
 It verifies that the endpoints for synchronising user directory configurations are enabled and functioning.
@@ -602,3 +624,20 @@ For the access, decryption and validity checks alike, the remedy is an administr
 The reverse check: when zero-knowledge mode is enabled, the server must not have access to the metadata private key. The check fails with "The server has access to the server metadata private key while in Zero-knowledge mode." Remove the server access, or disable zero-knowledge mode if it is not intended.
 
 Zero-knowledge mode also changes the four checks above: all four are skipped once it is enabled. This check is skipped when v5 metadata is disabled, and skipped again when zero-knowledge sharing is disabled, so it appears in the report only when both are enabled. See the [encrypted metadata documentation](/admin/resource-types/encrypted-metadata/).
+### SCIM
+These checks verify the SCIM configuration.
+
+:::note
+SCIM is only available in Passbolt Pro. These checks do not apply to the Community Edition.
+:::
+
+#### SCIM plugin
+This notice-level check reports whether the SCIM plugin is enabled. The message is "SCIM plugin is enabled." or "SCIM plugin is disabled." It is only informational and requires no action. If you do not use SCIM, you can leave the plugin disabled.
+
+#### SCIM secret token expiry
+Since version 5.17.0, this warning-level check reports when the SCIM secret token is close to its expiry date. The message is "The SCIM secret token will expire soon, you are requested to rotate it." By default, the warning starts 14 days before the expiry date. You can change this delay with the `PASSBOLT_SCIM_SECURITY_SECRET_TOKEN_WARNING_WINDOW` environment variable.
+
+#### SCIM secret token expired
+This error-level check reports that the SCIM secret token has expired. The message is "The SCIM secret token is expired, you are requested to rotate it." By default, passbolt still accepts an expired token and writes a warning in the logs. If `PASSBOLT_SCIM_SECURITY_SECRET_TOKEN_ENFORCE_EXPIRY` is set to true, the expired token is rejected and the provisioning stops until you rotate it.
+
+To rotate the token, either before or after it expires, go to *Organisation Settings > User Provisioning > SCIM*, regenerate the **Secret token**, save the settings, then copy the new token into your identity provider. See [SCIM user provisioning](/admin/user-provisioning/scim/) for the full procedure.

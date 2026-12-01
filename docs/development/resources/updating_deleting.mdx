@@ -1,107 +1,172 @@
 ---
 title: Updating or deleting a resource
 description: How to update or delete a resource using the Passbolt API
-sidebar_position: 1
+sidebar_position: 4
 hide_table_of_contents: false
 ---
 
-In this guide, we will walk through how to update and delete a resource using the Passbolt API.
+This guide walks through updating and deleting a v5 resource using the Passbolt API. It assumes you have read [encrypted metadata](/development/resources/v5-encrypted-metadata/) and know how to [view a resource](/development/resources/viewing/).
 
-For this example, the ID of the resource being manipulated is `fc11887b-aaa6-4600-a460-e05e99c75bce`.
+The resource used here has the ID `fc11887b-aaa6-4600-a460-e05e99c75bce`. Its decrypted metadata and secret are the ones built in [creating a resource](/development/resources/creating/).
 
 ## Updating a resource
 
-For this article, let's say that our secret, once decrypted, contains the following data, as [created earlier](../creating):
+Updates are sent as the body of a `PUT` request to `/resources/<id>.json`. What goes into the body depends on what you change:
 
-```json
-{
-    "password": "Correct Horse Battery Staple",
-    "description": "My personal cloud storage"
-}
-```
+- To change the name, username, URIs or searchable description, send the metadata, re-encrypted.
+- To change the password or the secure note, send the secrets, along with the current metadata.
+- To change both, send both in the same request.
 
-We, as an API client, would like to update the resource's `username` field to "ada@passbolt.com",
-as well as update the encrypted `description` to "My remote collaboration platform".
-
-We now need to build the payload that we are going to send to the API.
-
-### Updating the secret
-
-By design, the secret can never be decrypted by the Passbolt API, so no incremental or differential update is possible: we need to update it all at once.
-
-With the updated description, the decrypted secret looks like this:
-
-```json
-{
-    "password": "Correct Horse Battery Staple",
-    "description": "My remote collaboration platform"
-}
-```
-
-Once encrypted and signed using our own key, we get an armored string starting with `-----BEGIN PGP MESSAGE-----`.
-
-> As this is a personal resource, we only need to re-encrypt our version of the secret.
-> If it was a shared one, we would need to re-encrypt the updated secret for everyone having access to this resource, using their corresponding public key.
-
-We need to tell the API which user is this secret for, so the base payload now looks like this:
-
-```json
-{
-  "secrets": [
-    {
-      "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-      "data": "-----BEGIN PGP MESSAGE-----"
-    }
-  ]
-}
-```
+Every update of a v5 resource carries `resource_type_id`, `metadata`, `metadata_key_id` and `metadata_key_type`, even when the metadata does not change.
 
 ### Updating the metadata
 
-As the metadata isn't End-to-end encrypted (yet 😉) an incremental update can be performed.
+The server does not decrypt the metadata, so it cannot merge a change into it. Send the whole metadata again, re-encrypted, even to change a single field.
 
-We only want to update the resource's `username` field, so the final payload looks like this:
+Say you want to change the username from `ada` to `ada.lovelace`. Decrypt the current metadata, change the field, and keep everything else:
 
 ```json
 {
-  "username": "ada@passbolt.com",
+  "object_type": "PASSBOLT_RESOURCE_METADATA",
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "name": "Nextcloud",
+  "username": "ada.lovelace",
+  "uris": ["https://nextcloud.com"],
+  "description": null
+}
+```
+
+Encrypt and sign it with the same key type as before, then send the four fields together:
+
+```json
+{
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "metadata": "-----BEGIN PGP MESSAGE-----...",
+  "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+  "metadata_key_type": "user_key"
+}
+```
+
+:::caution[Always send all four fields]
+`metadata`, `metadata_key_id` and `metadata_key_type` go together: if one is set, the server requires the other two, and answers "Few fields are missing for the V5." otherwise. The only exception is `user_key` with `metadata_key_id` left out or `null`: the server fills in the ID of your current key. Send `resource_type_id` with them as well. When it is missing, the server falls back to its default resource type, which is a v4 type, and refuses the update with "The resource type should be one of the following: ..." followed by the v5 types.
+
+A body such as `{"username": "ada.lovelace"}`, the way a v4 resource used to be updated, is therefore read as a request to turn the resource into a v4 one. The same goes for a body holding only `secrets`. Unless your administrator allows that downgrade, the server answers with a 400:
+
+```json
+{
+  "header": {
+    "id": "c24281d7-7e09-4b90-81e6-48bf6b2ecc01",
+    "status": "error",
+    "servertime": 1794286574,
+    "action": "f5928fca-ddb3-5a40-b022-9a8bec18fd1c",
+    "message": "Could not validate resource data.",
+    "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
+    "code": 400
+  },
+  "body": {
+    "resource_type_id": {
+      "v5_to_v4_downgrade_allowed": "The settings selected by your administrator prevent from downgrading resource type."
+    }
+  }
+}
+```
+
+If your administrator does allow the downgrade, the update succeeds and the resource silently loses its encrypted metadata.
+:::
+
+You can leave `secrets` out when only the metadata changes. The secrets already stored are kept as they are.
+
+### Updating the secret
+
+The secret cannot be updated partially either. Send it with the four metadata fields: if the metadata does not change, send the current `metadata` as it is, without re-encrypting it. With a new secure note, the decrypted secret becomes:
+
+```json
+{
+  "object_type": "PASSBOLT_SECRET_DATA",
+  "password": "Correct Horse Battery Staple",
+  "description": "My remote collaboration platform"
+}
+```
+
+Encrypt and sign it once for every user who has access to the resource, each time with that user's public key, and send one entry per user:
+
+```json
+{
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+  "metadata": "-----BEGIN PGP MESSAGE-----...",
+  "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+  "metadata_key_type": "user_key",
   "secrets": [
     {
       "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
-      "data": "-----BEGIN PGP MESSAGE-----"
+      "data": "-----BEGIN PGP MESSAGE-----..."
     }
   ]
 }
 ```
 
+On a personal resource, that is a single entry for yourself. On a shared resource, the list must match the users who have access exactly, including users who have access through a group, or the update is refused with "The secrets should contain the secrets of all the users having access to the resource." To get that list, with each user's public key, request `GET /users.json?filter[has-access]=fc11887b-aaa6-4600-a460-e05e99c75bce&contain[gpgkey]=1`.
+
+A shared resource must keep `metadata_key_type` set to `shared_key`. An update that sends `user_key` on a resource with more than one permission, or with a group permission, is refused with "A resource of type personal cannot be shared with other users or a group."
+
 ### Making the request
 
-This payload is then sent as the body of a `PUT` request to `/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json`, with `fc11887b-aaa6-4600-a460-e05e99c75bce` being the resource ID, obtained in the initial index call.
+Send the body as a `PUT` request to `/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json`. The API replies with the updated resource:
 
-If all went well, the request is successful, congratulations! 🎉
+```json
+{
+  "header": {
+    "id": "5d536985-8f15-4ac0-940d-571ff490b839",
+    "status": "success",
+    "servertime": 1794286574,
+    "action": "f5928fca-ddb3-5a40-b022-9a8bec18fd1c",
+    "message": "The resource has been updated successfully.",
+    "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
+    "code": 200
+  },
+  "body": {
+    "id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+    "metadata": "-----BEGIN PGP MESSAGE-----...",
+    "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
+    "metadata_key_type": "user_key",
+    "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
+    "folder_parent_id": null,
+    "personal": true,
+    "deleted": false,
+    "expired": null,
+    "created": "2026-11-10T04:56:12+00:00",
+    "modified": "2026-11-10T04:56:14+00:00",
+    "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+    "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+  }
+}
+```
+
+The `creator`, `modifier`, `secrets`, `permission` and `favorite` objects of the response are left out above, and so is `tags` where the tags plugin is enabled.
+
+:::note[v4 resources]
+A resource of a v4 type carries `name`, `username`, `uri` and `description` in clear instead of `metadata`, so you send those fields rather than an encrypted payload, with its `resource_type_id`. The secret rules above apply to both formats.
+:::
 
 ## Deleting a resource
 
-Deleting the resource is as simple as querying it!
-
-In order to do just that,
-a `DELETE` call needs to be made to the same URL as the update one, `/resource/fc11887b-aaa6-4600-a460-e05e99c75bce.json` for this resource.
+Send a `DELETE` request to the same URL as the update, `/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json`. No body is needed.
 
 The API replies with:
 
 ```json
 {
-    "header": {
-        "id": "3bf00865-c849-4986-ac2a-0ced43e78731",
-        "status": "success",
-        "servertime": 1726147401,
-        "action": "bf1a9a51-eb99-51b3-b15a-fe21a235585c",
-        "message": "The resource has been deleted successfully.",
-        "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
-        "code": 200
-    },
-    "body": null
+  "header": {
+    "id": "cad4f34c-1f9b-41a4-95b8-02504a8942a3",
+    "status": "success",
+    "servertime": 1794286575,
+    "action": "bf1a9a51-eb99-51b3-b15a-fe21a235585c",
+    "message": "The resource has been deleted successfully.",
+    "url": "/resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json",
+    "code": 200
+  },
+  "body": null
 }
 ```
 
-Congratulations, you just deleted a resource! 🎉
+The resource is marked as deleted rather than removed from the database. A second `DELETE` on the same ID returns a 404.

@@ -15,18 +15,18 @@ metadataRotateKeyIndexAndAdd:
             page: 1
             limit: 20
         body:
-            - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
-              metadata: "-----BEGIN PGP MESSAGE-----"
-              metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
-              metadata_key_type: "shared_key"
-              modified: "2024-07-08T08:06:25+00:00"
-              created: "2024-07-08T08:06:25+00:00"
-              created_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              modified_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              deleted: false
-              expired: null
-              folder_parent_id: null
-              personal: true
+          - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
+            metadata: "-----BEGIN PGP MESSAGE-----"
+            metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
+            metadata_key_type: "shared_key"
+            modified: "2024-07-08T08:06:25+00:00"
+            created: "2024-07-08T08:06:25+00:00"
+            created_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            modified_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            deleted: false
+            expired: null
+            folder_parent_id: null
+            personal: true
 
 metadataRotateKeyIndexAndAddResources:
   response:
@@ -45,19 +45,19 @@ metadataRotateKeyIndexAndAddResources:
             page: 1
             limit: 20
         body:
-            - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
-              metadata: "-----BEGIN PGP MESSAGE-----"
-              metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
-              metadata_key_type: "shared_key"
-              modified: "2024-07-08T08:06:25+00:00"
-              created: "2024-07-08T08:06:25+00:00"
-              created_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              modified_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
-              resource_type_id: "a28a04cd-6f53-518a-967c-9963bf9cec51"
-              deleted: false
-              expired: null
-              folder_parent_id: null
-              personal: true
+          - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
+            metadata: "-----BEGIN PGP MESSAGE-----"
+            metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
+            metadata_key_type: "shared_key"
+            modified: "2024-07-08T08:06:25+00:00"
+            created: "2024-07-08T08:06:25+00:00"
+            created_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            modified_by: "8bb80df5-700c-48ce-b568-85a60fc3c8f2"
+            resource_type_id: "a28a04cd-6f53-518a-967c-9963bf9cec51"
+            deleted: false
+            expired: null
+            folder_parent_id: null
+            personal: true
 
 rotateMetadataKeyUpgrade:
   request:
@@ -94,7 +94,7 @@ metadataRotateKeyIndexAndAddTags:
             page: 1
             limit: 20
         body:
-            - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
-              metadata: "-----BEGIN PGP MESSAGE-----"
-              metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
-              metadata_key_type: "shared_key"
+          - id: "ae60d89c-f13b-4fb1-b2dc-c8dc806cac88"
+            metadata: "-----BEGIN PGP MESSAGE-----"
+            metadata_key_id: "0194fec1-65fa-7b6f-935a-9541c1c13281"
+            metadata_key_type: "shared_key"

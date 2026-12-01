@@ -51,4 +51,3 @@ post:
       $ref: "../components/responses.yml#/authenticationRequired"
   requestBody:
     $ref: "../components/requestBodies/resources.yml#/resourceAddAndUpdate"
-

@@ -1,5 +1,5 @@
 ---
-title: Why can't I use autofill ?
+title: Why can't I use autofill?
 description: Why Passbolt autofill doesn't work on some website.
 hide_table_of_contents: false
 ---
@@ -10,15 +10,15 @@ Autofill is a useful feature that helps you save time by giving quick access to 
 However, for this to work, Passbolt needs to detect a login form on the webpage you're visiting. It does this by analyzing the HTML code and looking for specific selectors that indicate "this is the username field" and "this is the password field". 
 The selectors passbolt search for are defined bye the [W3C web-standards.](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill)
 
-## How to verify ? 
+## How to verify? 
 
 You can check which selectors are used on a webpage by right-clicking on the username or password input field and selecting **Inspect**.
 
     <Figure
-      src="/img/help/2025/08/right-click-inspect.png"
+      src="/img/help/2026/10/autofill.png"
       alt="Inspect the input field"
       caption="fig. Inspect the input field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 400 }}
     />
 
 You will then see the HTML source code of the webpage. What matters here is the section related to the input field. In this example, Passbolt is able to detect the input field because the `name` and `id` attributes follow W3C web standards for form autofill.
@@ -27,7 +27,7 @@ You will then see the HTML source code of the webpage. What matters here is the 
       src="/img/help/2025/08/email-field-inspect.png"
       alt="Inspect the username field"
       caption="fig. Inspect the username field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 But, in the following example, the username input field uses attributes that are not supported by Passbolt, which prevents the extension from autofilling the username.
@@ -36,7 +36,7 @@ But, in the following example, the username input field uses attributes that are
       src="/img/help/2025/08/username-field-inspect.png"
       alt="Inspect the username field"
       caption="fig. Inspect the username field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 However, the password input field uses an `id` that is recognized by Passbolt, so in this case, autofill will only be available for the password field.
@@ -45,7 +45,7 @@ However, the password input field uses an `id` that is recognized by Passbolt, s
       src="/img/help/2025/08/password-field-inspect.png"
       alt="Inspect the password field"
       caption="fig. Inspect the password field"
-      size={{ width: '400px', height: '550px' }}
+      size={{ width: 500 }}
     />
 
 
@@ -54,7 +54,7 @@ However, the password input field uses an `id` that is recognized by Passbolt, s
 Some websites embed login forms inside [Shadow DOM](https://developer.mozilla.org/en-US/docs/Web/Web_Components/Using_shadow_DOM) or `<iframe>` elements.
 These techniques are commonly used for encapsulation or third-party content. Unfortunately, due to browser security limitations, Passbolt cannot access or interact with fields inside shadow roots or iframes. As a result, autofill will not work on these types of pages.
 
-## What are my possibilities ? 
+## What are my possibilities? 
 
 You can contact the website's support or development team and ask them to adjust the login form to make them autofill compatible, for example by using standard field names or IDs that follow the [W3C web-standars.](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill)
 

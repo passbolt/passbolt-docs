@@ -1,13 +1,13 @@
 ---
-title: Working with v5 encrypted metadata
+title: Encrypted metadata
 description: How to read and write resources whose metadata is encrypted, using the Passbolt API
-sidebar_position: 2
+sidebar_position: 1
 hide_table_of_contents: false
 ---
 
 Since the v5 format, the descriptive fields of a resource are no longer stored in clear. The name, the username and the URIs travel inside a single encrypted payload, which changes both what the API returns and what you have to send. This guide covers that contract, and the decryption paths behind it.
 
-The rest of the resource is unchanged: permissions, folders, favourites, tags and secrets behave exactly as they do in [viewing a resource](/development/resources/viewing/) and [creating a resource](/development/resources/creating/).
+Read this page first. The walkthroughs that follow, [viewing](/development/resources/viewing/), [creating](/development/resources/creating/), [updating or deleting](/development/resources/updating_deleting/) and [sharing](/development/resources/sharing/) a resource, apply it step by step.
 
 ## What changes in the payload
 
@@ -17,34 +17,39 @@ A v5 resource carries three fields that a v4 resource does not:
 - `metadata_key_type`, which says which key encrypted it. Two values exist: `user_key` and `shared_key`.
 - `metadata_key_id`, the identifier of that key.
 
-And it loses three: `name`, `username` and `uri` are not part of the response at all. Not null, absent.
+And it loses four: `name`, `username`, `uri` and `description` are not part of the response at all. Not null, absent.
 
-Here is the body of a `GET` on a v5 resource, with the armoured blocks and the unchanged `creator`, `modifier` and `permission` objects left out:
+Here is the body of `GET /resources/fc11887b-aaa6-4600-a460-e05e99c75bce.json?contain[secret]=1` on a v5 resource, with the armoured blocks shortened:
 
 ```json
 {
-  "id": "36484a18-1eb6-4863-9f50-05d9fc69ea69",
+  "id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
   "metadata": "-----BEGIN PGP MESSAGE-----...",
-  "metadata_key_id": "4d1c1e97-8c67-4346-9605-839dc7ded898",
+  "metadata_key_id": "ed4d9ea6-f354-4a74-ad09-4e1dd69041ec",
   "metadata_key_type": "user_key",
-  "resource_type_id": "7438294d-f71c-5164-ba95-d9e60e295564",
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
   "folder_parent_id": null,
   "personal": true,
   "deleted": false,
-  "expired": "2026-11-19T10:15:53+00:00",
-  "created": "2026-08-21T10:15:54+00:00",
-  "modified": "2026-08-21T10:15:54+00:00",
-  "created_by": "4bd348c4-6724-4c83-b497-a7e587fa0058",
-  "modified_by": "4bd348c4-6724-4c83-b497-a7e587fa0058",
+  "expired": null,
+  "created": "2026-11-10T04:56:12+00:00",
+  "modified": "2026-11-10T04:56:12+00:00",
+  "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+  "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
   "secrets": [
     {
-      "id": "a25641a4-13ca-4971-91dc-d48278a5a94b",
-      "user_id": "4bd348c4-6724-4c83-b497-a7e587fa0058",
-      "resource_id": "36484a18-1eb6-4863-9f50-05d9fc69ea69",
-      "data": "-----BEGIN PGP MESSAGE-----..."
+      "id": "2a63d313-2a10-4ad0-8d1b-aa75fa0ffeb4",
+      "user_id": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+      "resource_id": "fc11887b-aaa6-4600-a460-e05e99c75bce",
+      "secret_revision_id": "318a247e-b343-4df2-9664-9c616618b558",
+      "deleted": null,
+      "created_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+      "modified_by": "8bb80df5-700c-48ce-b568-85a60fc3c8f2",
+      "data": "-----BEGIN PGP MESSAGE-----...",
+      "created": "2026-11-10T04:56:12+00:00",
+      "modified": "2026-11-10T04:56:12+00:00"
     }
-  ],
-  "tags": []
+  ]
 }
 ```
 
@@ -55,7 +60,7 @@ Decrypting `metadata` gives a JSON object:
 ```json
 {
   "object_type": "PASSBOLT_RESOURCE_METADATA",
-  "resource_type_id": "7438294d-f71c-5164-ba95-d9e60e295564",
+  "resource_type_id": "dd1f723d-0d1e-513f-8218-4055dc0530d0",
   "name": "Nextcloud",
   "username": "ada@passbolt.com",
   "uris": ["https://nextcloud.com"],
@@ -65,7 +70,7 @@ Decrypting `metadata` gives a JSON object:
 }
 ```
 
-`object_type` and `resource_type_id` are part of the contract: `object_type` is the literal string `PASSBOLT_RESOURCE_METADATA`, and it is not the same value as the one you will find inside a decrypted secret, which is `PASSBOLT_SECRET_DATA`. The client entity requires only `name` and `resource_type_id`, and the server-side type definitions require only `name`; `username` and `description` are nullable.
+`object_type` and `resource_type_id` are part of the contract: `object_type` is the literal string `PASSBOLT_RESOURCE_METADATA`, and it is not the same value as the one you will find inside a decrypted secret, which is `PASSBOLT_SECRET_DATA`. The client entity requires only `name` and `resource_type_id`, and the server-side type definitions require `name`, plus `custom_fields` for `v5-custom-fields`; `username` and `description` are nullable.
 
 :::caution[uris is plural]
 The v4 resource had a single `uri` string. The v5 metadata has a `uris` array. This is the rename that catches integrations out, because a client reading `uri` from the decrypted object silently finds nothing rather than failing.
@@ -105,10 +110,10 @@ You will only ever read one. The server refuses to create a resource of that typ
 
 The composite fields have their own shape:
 
-- `totp` is an object requiring `secret_key`, up to 1024 characters, `digits`, between 6 and 8, and `algorithm`. Its `period` is optional.
+- `totp` is an object requiring `secret_key`, up to 1024 characters, `digits`, between 6 and 8, `algorithm` and `period`. The server's type definition does not require `period`, but the passbolt clients do.
 - `pin_code` is a string of 4 to 12 digits, and digits only.
 - `custom_fields` is an array of at most 128 entries, each requiring an `id` and a `type`, with a `secret_value` that can be a string of up to 20000 characters, a number or a boolean. Only the values live here: the names of the fields are in `metadata.custom_fields`, and the two are paired by `id`.
-- `password` accepts up to 4096 characters, and is nullable on the two types that also carry other fields.
+- `password` accepts up to 4096 characters. Send a string: the server's type definition does not allow `null`.
 
 :::caution[Two fields called description]
 `metadata.description` and the `description` of the secret are different fields with different limits. The one in the metadata is the searchable description, capped at 10000 characters. The one in the secret is the secure note, capped at 50000, and it can only be read by decrypting. Writing to the wrong one either exposes text you meant to protect, or hides text you meant to be searchable.
@@ -116,36 +121,18 @@ The composite fields have their own shape:
 
 ## object_type, and what the server cannot check
 
-Both encrypted payloads carry `object_type`: `PASSBOLT_RESOURCE_METADATA` for the metadata, `PASSBOLT_SECRET_DATA` for the secret. Only the secret side requires it. Every `secretDataV5*` entity lists it among its required fields, while the metadata entity does not, so metadata written without it validates and displays normally.
+Both encrypted payloads carry `object_type`: `PASSBOLT_RESOURCE_METADATA` for the metadata, `PASSBOLT_SECRET_DATA` for the secret.
 
-The server cannot enforce either of them. It only ever sees an armoured string and has no key to open it, so a resource created without `object_type` is accepted and answered with a 200. The consequence appears later, and elsewhere: the passbolt clients validate the decrypted payload, reject it, and drop the resource from the list they display. You end up with a resource that the API returns and that nobody can see, which is the same symptom as a resource whose metadata cannot be decrypted.
+The server cannot enforce either of them. It does not decrypt the payloads it receives, so a resource created without `object_type` is accepted and answered with a 200. The consequence appears later, in the passbolt clients:
 
-Omitting it from a secret therefore produces a ghost resource rather than an error message. Set it on both payloads: the secret will not display without it, and on the metadata side it is a convention the client does not currently enforce.
+- Metadata without `object_type` set to `PASSBOLT_RESOURCE_METADATA` fails validation after decryption, and the resource is dropped from the list. You end up with a resource that the API returns and that nobody can see, which is the same symptom as a resource whose metadata cannot be decrypted.
+- A secret without it is completed by the client for `v5-default`, `v5-default-with-totp` and `v5-totp-standalone`. A `v5-note`, `v5-pin-code` or `v5-custom-fields` secret without it is listed, but cannot be opened.
 
-## Creating a v5 resource
+Set it on both payloads.
 
-Build the metadata object above, encrypt it, and send it as the `metadata` field. A `POST /resources.json` body looks like this:
+## Writing a v5 resource
 
-```json
-{
-  "resource_type_id": "7438294d-f71c-5164-ba95-d9e60e295564",
-  "metadata_key_type": "user_key",
-  "metadata_key_id": null,
-  "metadata": "-----BEGIN PGP MESSAGE-----...",
-  "folder_parent_id": null,
-  "personal": true,
-  "expired": "2026-11-19T10:15:53.741Z",
-  "secrets": [
-    {
-      "data": "-----BEGIN PGP MESSAGE-----..."
-    }
-  ]
-}
-```
-
-:::note[metadata_key_id is asymmetric]
-You may send it as `null`, as above, even with `metadata_key_type` set to `user_key`. The response comes back with the field filled in. Do not assume that what you sent is what you will read.
-:::
+Every write sends `metadata`, `metadata_key_id` and `metadata_key_type` together, and always the whole metadata, re-encrypted. [Creating a resource](/development/resources/creating/) explains how to pick the key, and [updating a resource](/development/resources/updating_deleting/) why a single field cannot be sent on its own.
 
 ## Decrypting the metadata
 
@@ -157,7 +144,7 @@ Nothing to fetch. The message is encrypted for the user's own key, so decrypt `m
 
 ### With a shared key
 
-The shared metadata key is itself encrypted for each user who is allowed to use it, so decryption happens in two stages:
+The shared metadata key is itself encrypted for each user who is allowed to use it, and, unless zero-knowledge mode is enabled, for the server too. Decryption happens in two stages:
 
 1. `GET /metadata/keys.json?contain[metadata_private_keys]=1`.
 2. In the response, take the key whose `id` matches the `metadata_key_id` of the resource, then in its `metadata_private_keys` array take the entry whose `user_id` is the user you are acting as.

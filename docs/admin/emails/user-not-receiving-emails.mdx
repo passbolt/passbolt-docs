@@ -1,0 +1,91 @@
+---
+title: Why didn't a user receive an email?
+description: Troubleshoot why a user did not receive a passbolt notification or invitation email
+sidebar_label: User Not Receiving Emails
+hide_table_of_contents: false
+---
+import Chips from "/src/components/Chips/Chips";
+
+<div style={{display: "flex", gap: "1rem"}}>
+  <Chips link="https://www.passbolt.com/ce/docker" isUnderMainTitle={true}>CE</Chips>
+  <Chips link="https://www.passbolt.com/pricing/pro" isUnderMainTitle={true}>Pro</Chips>
+  <Chips link="https://www.passbolt.com/pricing/cloud" isUnderMainTitle={true}>Cloud</Chips>
+</div>
+
+"A user didn't get an email" can mean the notification was never generated, never sent, rejected by the mail server, or delivered somewhere the user did not look. This page walks through the causes in that order, so you can tell which one you are dealing with and how to fix it.
+
+## First, narrow it down
+
+Ask whether anyone is receiving emails from this passbolt instance. If nobody is, the problem is on the sending side: start with the two causes just below. If other users receive emails fine and only one user, or one specific email, is missing, skip to [Only some users or emails are affected](#only-some-users-or-emails-are-affected).
+
+## Nobody receives emails
+
+### The email service is misconfigured or the queue is not processed
+
+On self-hosted instances, the usual suspects are SMTP credentials, the TLS mode, and the cron job that processes the email queue. These are covered step by step in [Why are my emails not being sent?](/hosting/email/troubleshooting/), including how to send a test email and how to list the email queue with its errors.
+
+On cloud-managed editions, passbolt operates the email service for you. If nobody in your organisation receives emails, contact support.
+
+### The server key was rotated and the SMTP settings no longer decrypt
+
+This one applies to self-hosted instances. When you save SMTP settings through the administration interface, passbolt encrypts them with the server's OpenPGP key before storing them in the database. If you later replace the server key, for example after a key rotation or a migration, passbolt can no longer decrypt those stored settings and email sending stops with an error that starts with:
+
+```
+The OpenPGP server key cannot be used to decrypt the SMTP settings stored in database.
+To fix this problem, you need to configure the SMTP server again.
+```
+
+The healthcheck reports the same error in its SMTP settings section.
+
+:::caution
+While an undecryptable record exists in the database, passbolt does not fall back to the SMTP values in `passbolt.php` or in environment variables. The stored settings take precedence, so no email goes out until they are fixed.
+:::
+
+To fix it, configure the email server again:
+
+1. Sign in as an administrator and select &#9881; > **Organisation settings** > **Email server** in the top right corner.
+2. An error dialog shows the same message. Select **Ok** to close it.
+3. The page opens on the provider selection with empty settings, because the stored values cannot be read. Choose your provider and re-enter every field, including the password.
+4. Save the settings. Saving re-encrypts them with the current server key.
+
+Add this step to your key rotation procedure.
+
+If the SMTP settings endpoints are disabled on your instance (`passbolt.security.smtpSettings.endpointsDisabled`), you cannot use the administration interface. Instead, delete the `smtp` row from the `organization_settings` table so passbolt falls back to the values in `passbolt.php` or environment variables.
+
+## Only some users or emails are affected
+
+### The notification is switched off, or off by default
+
+Each event has its own delivery setting, and administrators may have disabled some. A few are off by default: notably, creating a password or a folder does not email its creator unless you enable it. Review the settings and the default for every event in [Email notifications](/admin/emails/email-notifications/).
+
+### Several notifications were grouped into a digest
+
+passbolt groups notifications for the same recipient, triggered by the same user and about the same kind of change, into a digest email. The email the user is looking for may have arrived inside a digest with a different subject line. Invitations are never grouped. See [Email digest](/admin/emails/email-server/#email-digest) for the rules.
+
+### The user is suspended
+
+passbolt does not email suspended users, by design. The one exception is a suspended administrator, who receives a single email telling them their account has been suspended, unless that notification has been switched off. Emails already queued before the suspension are still sent.
+
+Similarly, emails addressed to administrators, such as account recovery requests or new user setup notifications, only go to administrators who have completed their own account setup. On Pro, account recovery requests also go to users whose role has been given permission to view them.
+
+### The mailbox did not exist yet when the invitation was sent
+
+This race condition is common during onboarding. When you create a user, whether through the users workspace, the `register_user` command or directory sync (Pro), the invitation email is queued immediately and sent by the email job within about a minute, as long as **When new users are invited to passbolt, notify them** is enabled in the email notification settings. If the user's mailbox was created in your mail system moments earlier and has not finished provisioning, the mail server rejects the message.
+
+passbolt retries a rejected email on the following runs of the email job, up to four delivery attempts in total, then stops trying without further notice. A mailbox that takes longer than a few minutes to become reachable will therefore never get the invitation, even though it works fine by the time anyone checks.
+
+To recover, once the mailbox accepts mail, select the user in the users workspace and use the **Resend invite** action. It is available to administrators for any user who has not yet completed their setup.
+
+:::tip
+When onboarding users in bulk, or through scripts and directory sync (Pro), create the mailboxes first and wait until they accept mail before creating the passbolt accounts.
+:::
+
+On self-hosted instances you can confirm this cause by listing the failed entries in the email queue, see [listing email queue entries](/hosting/email/troubleshooting/#listing-email-queue-entries): the rejection reason is recorded against the email. The `show_queued_emails --failed` command lists emails with a recorded error, 15 by default, including emails still being retried and emails sent on a later attempt, so check the error text and the sent status rather than reading the list as emails passbolt gave up on.
+
+### The email was accepted by the mail server, then lost
+
+passbolt marks an email as sent as soon as the mail server accepts it. Anything that happens afterwards, a bounce, a full mailbox, a spam filter, is invisible to passbolt: the queue shows the email as sent and there is nothing more it can report. Ask the user to check their spam folder, and check your mail server's own logs for the message.
+
+### One address never receives emails (cloud-managed editions)
+
+On cloud-managed editions, passbolt operates email delivery for you. If one address never receives passbolt emails while others in your organisation do, contact support with the address.

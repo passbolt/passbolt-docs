@@ -14,4 +14,3 @@ synchronizeAndSimulate:
             $ref: "../schemas/directorySync.yml#/synchronizeAndSimulate"
       examples:
         $ref: "../examples/directorySync.yml#/synchronizeAndSimulate/response"
-

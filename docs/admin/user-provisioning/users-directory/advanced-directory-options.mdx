@@ -14,10 +14,10 @@ import Figure from '@site/src/components/Figure/Figure';
 ## Known Issues and Support Scenarios
 Even with a correct setup, some issues may arise during directory synchronisation. This section covers common problems, their causes, and how to resolve them.
 
-### Synchronisation Error Messages
 When running a sync (simulated or actual), Passbolt may display errors or warnings for users or groups it couldn't process. These messages highlight common issues and help guide troubleshooting.
 
-**Message**  
+### User Not Active Yet
+
 :::info
 `The user [email_protected] could not be added to group X because it is not active yet.`
 :::
@@ -28,9 +28,8 @@ This means a user was synced (created) and the sync tried to add them to a Passb
 **Solution**  
 No manual intervention is needed with cron jobs enabled. As soon as the user activates their account, Passbolt will automatically add them to the group on the next sync.
 
----
+### User Created in passbolt Before LDAP
 
-**Message**  
 :::warning
 `The user [email_protected] could not be mapped with an existing user in passbolt because it was created after.`
 :::
@@ -41,9 +40,8 @@ This indicates a conflict where the user exists in both Passbolt and LDAP, but w
 **Solution**  
 Delete the user from Passbolt and re-run sync. Be cautious of any existing passwords to avoid orphaning.
 
----
+### Group Created in passbolt Before LDAP
 
-**Message**  
 :::warning
 `The group X could not be mapped with an existing group in passbolt because it was created after.`
 :::
@@ -54,9 +52,8 @@ A group was created manually in Passbolt before being present in LDAP.
 **Solution**  
 Delete the manual group in Passbolt (after confirming it's safe), then re-run sync to re-create it from LDAP.
 
----
+### Deleted User Not Re-Added
 
-**Message**  
 :::info
 `The previously deleted user [email_protected] was not re-added to passbolt.`
 :::
@@ -69,9 +66,8 @@ To bring the user back: recreate them in passbolt (send a new invitation with th
 
 To keep the user out instead, silence the recurring error with `ignore_create` (see the section on ignoring problematic LDAP entries): the record is skipped at the next runs and the account stays deleted. `ignore_create` silences the error, it is not a recovery step.
 
----
+### Internal Error Adding User to Group
 
-**Message**  
 :::danger
 `The user [email_protected] could not be added to the group X because of an internal error.`
 :::
@@ -82,9 +78,8 @@ Often this means the group didn't exist when sync tried to add the user.
 **Solution**  
 Check the sync logs for errors during group creation, fix them, and re-run sync.
 
----
+### Request Sent to Group Manager
 
-**Message**  
 :::tip
 `A request to add user [email_protected] in group X was sent to the group manager.`
 :::
@@ -95,9 +90,8 @@ Passbolt cannot auto-share existing secrets due to encryption constraints. This 
 **Solution**  
 The group manager must manually add the user through the UI.
 
----
+### Membership Created Before Sync
 
-**Message**  
 :::info
 `The user A was not synced with existing membership for group B because the membership was created before.`
 :::
@@ -108,9 +102,8 @@ A user was manually added to a group before sync tried to assign them.
 **Solution**  
 Remove the manual group membership and re-run sync to allow LDAP to take control.
 
----
+### User Removed From LDAP Group Stays in passbolt Group
 
-**Message**  
 :::info
 User removed from LDAP group remains in Passbolt group (no direct error)
 :::
@@ -121,9 +114,8 @@ Manual group membership blocks LDAP-driven removal.
 **Solution**  
 Manually remove the user from the Passbolt group to align with LDAP.
 
----
+### Membership Removed in passbolt
 
-**Message**  
 :::info
 `The user [email_protected] could not be added to the group X because membership was removed in passbolt.`
 :::
@@ -134,9 +126,8 @@ The user was removed from the group manually, and Passbolt respects that decisio
 **Solution**  
 If the user should be in the group, manually re-add them, then re-run sync.
 
----
+### Data Validation Issues
 
-**Message**  
 :::danger
 `The user undefined could not be added because of data validation issues.`
 :::
@@ -147,9 +138,8 @@ Usually caused by missing or malformed user attributes in LDAP.
 **Solution**  
 Ensure all LDAP users have valid email addresses and fix formatting issues before syncing again.
 
----
+### Parent Group Not Found
 
-**Message**  
 :::danger
 `The synchronization failed. Could not retrieve the group matching name X`
 :::
@@ -159,8 +149,6 @@ The users parent group or groups parent group setting names a group that is not 
 
 **Solution**  
 Set the parent group to the exact name of a group present in the synchronisation scope, or clear the setting.
-
----
 
 **Note:**  
 The sync report categorizes issues as **Errors** (actions failed) or **Ignored** (actions skipped by design). Ignored entries are usually intentional protections (e.g., avoiding deletion), while **Errors require investigation**.
@@ -177,8 +165,6 @@ ldap_sasl_bind(SIMPLE): Can't contact LDAP server (-1)
 
 These usually indicate a TLS validation problem.
 
----
-
 ### Verify Connectivity Outside Passbolt
 
 From the Passbolt server, use `ldapsearch` to test LDAPS directly:
@@ -193,8 +179,6 @@ sudo su -s /bin/bash -c 'ldapsearch -x -D "<bind_dn>" -W -H ldaps://your_ldap_se
 
 See: [Configure LDAP with TLS (SSL)](/hosting/ldap/ldaps/)
 
----
-
 ### Managing LDAPS Certificates
 
 To ensure secure directory synchronisation, Passbolt must trust the LDAP server's TLS certificate. If the certificate isn't signed by a trusted public CA, you'll need to configure Passbolt to trust it using our certificate bundler tool.
@@ -207,8 +191,6 @@ For detailed setup instructions, please refer to the [LDAPS page](/hosting/ldap/
 
 
 
----
-
 ### Common LDAPS Pitfalls
 
 - Use `ldaps://` (not `ldap://`) and port 636 (typically)
@@ -216,14 +198,10 @@ For detailed setup instructions, please refer to the [LDAPS page](/hosting/ldap/
 - Certificate CN must match the hostname
 - Avoid disabling hostname verification in production
 
----
-
 ### Example: Works in CLI, Fails in UI
 
 If `ldapsearch` works but the Passbolt UI fails, PHP may not trust the certificate.  
 Fix: Add the cert to the system trust store or configure it in Passbolt.
-
----
 
 ### Summary
 
@@ -239,8 +217,6 @@ Once LDAPS trust is working, sync should succeed.
 ## Resource and Performance Issues
 
 Running a directory sync against a large user base can put significant load on your Passbolt instance. Below are common performance-related issues and recommended resolutions.
-
----
 
 ### Memory and Large Directory Considerations
 
@@ -259,8 +235,6 @@ memory_limit = 1024M
 - Restart PHP-FPM or your container afterwards.
 - Minimum recommended: `256M` for small directories, `512M-1024M` for large ones.
 
----
-
 ### Pagination Issues
 
 passbolt automatically paginates directory searches through the standard LDAP paged-results control (RFC 2696), in pages of 1000 entries, the default of the LdapRecord library used by passbolt. There is nothing to configure: no option disables pagination or changes the page size.
@@ -270,8 +244,6 @@ The control is sent as non-critical, so a server without paged-results support (
 A legacy directory that rejects the query outright reports "Operations error". The remedies are the same: raise the server-side limits, or reduce the synchronised scope.
 
 > Active Directory and OpenLDAP support paging by default. This issue is rare, and primarily affects legacy directories.
-
----
 
 ### Large Group Counts
 
@@ -286,8 +258,6 @@ Group nesting and the parent group filter narrow the scope further.
 
 > Version 4.6 and later include improvements, but filtering is still the best way to reduce memory and sync time.
 
----
-
 ### Execution Timeouts
 
 Long syncs via the web interface may hit timeouts.
@@ -299,8 +269,6 @@ Long syncs via the web interface may hit timeouts.
 - Run the first sync using CLI
 - Optionally increase `max_execution_time` in PHP if needed
 
----
-
 ### Database Load
 
 Sync operations insert or update users, groups, and relationships in bulk.
@@ -309,8 +277,6 @@ Sync operations insert or update users, groups, and relationships in bulk.
 - For heavy imports, run during off-peak hours
 
 Ensure your database is tuned for write-heavy operations if syncing thousands of entries.
-
----
 
 ### Post-Sync Healthcheck
 
@@ -333,16 +299,12 @@ This checks for:
 
 Certain behaviours and edge cases can arise depending on your LDAP directory type, structure, and policies. Below are commonly encountered quirks and how to handle them.
 
----
-
 ### Active Directory Account Lockout
 
 If the bind account credentials are incorrect, Active Directory may lock the account after a few failed attempts.
 
 - Always double-check bind credentials.
 - AD logs may contain more details on failed bind attempts.
-
----
 
 ### Changing Directory Attributes
 
@@ -353,8 +315,6 @@ Passbolt identifies users by their persistent LDAP GUID (`objectGUID` for AD, `e
 
 **Tip**: Avoid manually editing synced user names in Passbolt; manage them in your directory. Email changes require provisioning a new account.
 
----
-
 ### Multi-Domain Forests (AD)
 
 passbolt does not support configuring multiple AD domains via the UI.
@@ -364,8 +324,6 @@ passbolt does not support configuring multiple AD domains via the UI.
 - A Global Catalog only contains data from the domains of its own forest, an Active Directory behaviour documented by Microsoft. To cover several forests, declare one `ldap.domains` entry per forest.
 
 > This is considered advanced and should be coordinated with support or engineering.
-
----
 
 ### Unwanted or Empty Directory Groups in passbolt
 
@@ -386,8 +344,6 @@ To keep groups out of passbolt, both restrictions being opt-in:
 Do not use a group custom filter that matches nothing to "disable" group synchronisation. Already synchronised groups would then look as if they had disappeared from the directory, and the next run deletes them from passbolt when the delete operation is enabled, which is the default. Use the synchronisation operation toggles instead.
 :::
 
----
-
 ### Deleted LDAP Users Still in Passbolt
 
 If a user is removed from LDAP, Passbolt will try to delete them on sync, unless:
@@ -400,8 +356,6 @@ If the user owns any secrets, deletion is skipped to avoid data loss.
 **Solution**:  
 An admin must first transfer or delete those secrets. After that, the user will be removed on the next sync.
 
----
-
 ### "Check Request Error" When Saving Sync Settings
 
 This generic error in the UI may be triggered by a server-side issue (e.g., PHP memory exhaustion).
@@ -411,8 +365,6 @@ This generic error in the UI may be triggered by a server-side issue (e.g., PHP 
 
 **Solution**:  
 Resolve the underlying error (e.g., increase memory) and retry.
-
----
 
 ### Ignoring Problematic LDAP Entries
 
@@ -641,8 +593,6 @@ The PHP `ldap` extension must be built with SASL support. passbolt does not obta
 
 If the basic connectivity and configuration checks don't resolve the issue, move on to server-side diagnostics.
 
----
-
 ### Enable Debug Logging
 
 Increase logging verbosity to get more insight into sync behaviour:
@@ -662,8 +612,6 @@ su -s /bin/bash -c "/usr/share/php/passbolt/bin/cake directory_sync all --dry-ru
 - Add `-vvv` for even more verbosity
 - Inspect output for failure points (e.g., bind errors, missing attributes)
 
----
-
 ### Web Server and Passbolt Logs
 
 Check logs for relevant errors at the time of the sync:
@@ -679,8 +627,6 @@ Common entries to look for:
 If logging isn't verbose, you can update `config/log.php` to include a debug-level log.
 
 > Make sure you have appropriate permissions (`sudo`) to view logs if needed.
-
----
 
 ### Healthcheck and Status Report
 
@@ -698,16 +644,12 @@ sudo -u www-data /usr/share/php/passbolt/bin/status-report > /tmp/status.txt
 
 > This file can be reviewed or sent to support for analysis.
 
----
-
 ### LDAP Server Logs
 
 If you have access to your LDAP/AD server:
 
 - Look for evidence of bind attempts or errors from the Passbolt IP
 - AD's Security logs or LDS logs may contain bind errors, DN issues, or rejected credentials
-
----
 
 ### Cross-Check with ldapsearch
 
@@ -724,14 +666,10 @@ Use `ldapsearch` for comparison:
 
 After resolving the root cause of a sync issue (e.g., configuration fix, certificate trust update, memory increase), follow this checklist to complete recovery and verify success.
 
----
-
 ### 1. Re-run Simulate or Full Sync
 
 - Use **Simulate Synchronise** first to verify that errors are resolved without making changes
 - If the simulation passes, proceed with a full **Sync**
-
----
 
 ### 2. Verify Critical Outcomes
 
@@ -739,16 +677,12 @@ After resolving the root cause of a sync issue (e.g., configuration fix, certifi
   > If not, confirm SMTP settings and delivery
 - If any messages mentioned "request sent to group manager", follow up to ensure those users are added manually
 - Review any skipped or errored entries in the sync report  
-  > For details, refer to [Known Issues](#synchronisation-error-messages)
-
----
+  > For details, refer to [Known Issues](#known-issues-and-support-scenarios)
 
 ### 3. Document Manual Actions
 
 - Keep a record of any users or groups manually added, removed, or ignored during recovery  
   > Useful for auditing and future troubleshooting
-
----
 
 ### 4. Monitor Subsequent Syncs
 
@@ -761,8 +695,6 @@ After resolving the root cause of a sync issue (e.g., configuration fix, certifi
 ```
 
 - Verify that the intended entries are excluded correctly
-
----
 
 ### 5. Escalate If Needed
 

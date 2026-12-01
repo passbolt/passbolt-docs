@@ -591,8 +591,8 @@ Disable metadata settings edition.
 **Default:** `false` | **Environment:** all
 
 **`PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER`** *(boolean, optional)*
-Enable Duo MFA verify subscriber.
-**Default:** `false` | **Environment:** all
+**DEPRECATED** since 5.18.0: require each user's Duo username to match their passbolt username (email address). Only used as a fallback when the Duo settings have not been saved from the interface since 5.18.0. Use the **Verify Duo username (recommended)** toggle instead, see [Verify the Duo username](/admin/authentication/mfa/duo/#verify-the-duo-username).
+**Default:** `false` | **Environment:** all | **Status:** deprecated
 
 ## Session Configuration
 

@@ -535,11 +535,11 @@ Since version 5.18.0, this warning-level check verifies that the Duo subscriber 
 To enable the subscriber verification, go to *Organisation Settings > Multi Factor Authentication* and enable **Verify Duo username (recommended)** in the **Duo** section.
 
 :::warning
-Before enabling it, make sure each user's Duo identifier matches their Passbolt email. Otherwise users may be locked out.
+Before enabling it, make sure each user's Duo username matches their passbolt username (email address). Otherwise users may be locked out.
 :::
 
 :::note
-The `PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER` environment variable (default: `false`) is deprecated since version 5.18.0. It is only used as a fallback when the setting is not stored in the database, that is, when it has not been saved from the **Organisation Settings** page.
+The `PASSBOLT_SECURITY_MFA_DUO_VERIFY_SUBSCRIBER` environment variable (default: `false`) is deprecated since version 5.18.0. It is only used as a fallback when the setting is not stored in the database, that is, when the Duo settings have not been saved from the **Organisation Settings** page since version 5.18.0.
 :::
 
 ### Directory Sync
